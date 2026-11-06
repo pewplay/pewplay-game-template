@@ -8,12 +8,14 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh; /* telefoni: altezza reale senza la barra del browser */
   overflow: hidden;
   background: #0a0a0f;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* ── GAME CONTAINER ────────────────────────────── */

@@ -26,6 +26,17 @@ Si lavora su `preview`, si controlla l'anteprima, poi si fa il merge in `main`.
 
 > Il template parte con `"draft": true` perché, alla creazione del repo, il codice demo finisce subito su `main`: così non va sul sito pubblico per sbaglio.
 
+## Creare un gioco con un'AI
+
+In questo repo c'è [`PROMPT-AI.md`](PROMPT-AI.md), un prompt pronto per farsi creare un gioco completo da un'AI che può eseguire codice e creare file:
+1. apri una chat nuova e allega lo zip di questo template;
+2. incolla il prompt e compila la riga **GIOCO DA FARE**;
+3. ricevi uno zip `pewplay-<slug>.zip` che contiene `pewplay-adapted-games/<slug>/`, già controllato con `check-game.js`.
+
+Lo zip si pubblica con gli script dell'organizzazione: prima sul sito di anteprima, poi, quando va bene, sul sito pubblico. In alternativa crei il repo dal template (vedi sopra) e ci copi dentro i file della cartella.
+
+Il prompt è generico, quindi va bene per qualunque gioco. Contiene le stesse regole di questa pagina più quelle di qualità (responsive, touch, immagini, controlli finali). Se cambi le regole qui, aggiornalo.
+
 ## Aggiornare un gioco già online
 
 ```bash
@@ -49,6 +60,7 @@ Quando va bene, merge di `preview` in `main`: si aggiorna il sito pubblico.
 │   ├── 1.png
 │   └── 2.png
 ├── og.png              ← (facoltativa) immagine per i link condivisi 1200×630; se manca viene generata
+├── PROMPT-AI.md        ← prompt per farsi creare un gioco da un'AI (non viene pubblicato)
 └── .github/workflows/pewplay.yml  ← collegamento a PewPlay, non toccarlo
 ```
 
@@ -90,11 +102,14 @@ Con `"$schema"` in cima, VS Code suggerisce i campi e segnala gli errori mentre 
 ## Regole per stare dentro PewPlay
 
 **Consentito**
-- Solo file statici: HTML, CSS, JS, immagini, audio, font, WebGL, WebAssembly, librerie da CDN.
-- Framework (Phaser, Three.js, React…) vanno bene, ma **committa i file già compilati**: PewPlay non esegue `npm install` né build.
+- Solo file statici: HTML, CSS, JS, immagini, audio, font, WebGL, WebAssembly.
+- Librerie e framework vanno bene, ma **mettili nel repo** con i file già compilati: PewPlay non esegue `npm install` né build. Evita i CDN e i font esterni: se non si caricano, il gioco non parte.
+- Script normali (`<script src="game.js">`) invece dei moduli ES (`type="module"`): così il gioco funziona anche aperto con doppio clic da `index.html`. Se usi moduli o TypeScript, crea un unico file con un bundler, per esempio `esbuild --bundle --format=iife`.
 - **Percorsi relativi** (`src="game.js"`, non `src="/game.js"`): il gioco viene pubblicato in `/<nome-repo>/play/`.
 - `localStorage` con prefisso unico (`GAME_ID + ':' + chiave`): tutti i giochi condividono il dominio.
 - Metti in pausa quando la scheda non è visibile (`visibilitychange`), come nel template.
+- Il gioco riempie tutta l'area disponibile a qualsiasi dimensione: desktop, tablet, telefono in verticale e in orizzontale. Deve essere giocabile col touch (Pointer Events, pulsanti di almeno 44px) e l'audio parte solo dopo un tocco o un clic.
+- Niente `alert()`/`confirm()`/`prompt()`: usa schermate dentro la pagina.
 - Swipe e rotella: non serve fare niente. Dentro PewPlay il sito impedisce a qualunque gioco di far scorrere la pagina (le parti scorrevoli del gioco continuano a scorrere) e mette `touch-action: none` sui `canvas`. Per scendere alle informazioni c'è la barra sotto il gioco. Aperto da solo, il gioco resta esattamente com'è nel repo.
 
 **Non consentito**

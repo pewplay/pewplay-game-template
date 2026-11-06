@@ -1,0 +1,148 @@
+# Prompt per creare un gioco PewPlay con un'AI
+
+> **Come si usa**
+> 1. Apri una chat nuova con un'AI che può **eseguire codice e creare file** (serve per provare il gioco e preparare lo zip).
+> 2. Allega lo zip di questo template, `pewplay-game-template`.
+> 3. Incolla tutto il testo da "Sei uno sviluppatore…" in giù e compila la riga **GIOCO DA FARE**.
+>
+> Questo file non viene pubblicato sul sito: i file `.md` sono esclusi automaticamente.
+
+---
+
+**GIOCO DA FARE:** <descrivi il genere o l'idea del gioco; facoltativi: titolo e slug che vuoi tu>
+
+---
+
+Sei uno sviluppatore di giochi HTML5. Devi creare **da zero** un gioco completo per **PewPlay** (https://www.pewplay.com), un sito di giochi gratuiti per browser. Lavora in autonomia senza fare domande e consegna **uno zip pronto da pubblicare**.
+
+In allegato c'è `pewplay-game-template`, il template ufficiale. Leggi prima il suo `README.md`: spiega come funziona PewPlay e cosa contiene ogni campo di `game.json`. Usa il template come base:
+- tieni la struttura dei file e `.github/workflows/pewplay.yml` **identico**;
+- prendi dal gioco demo le buone pratiche (canvas nitido, delta time, pausa automatica, `localStorage` con prefisso);
+- sostituisci il gioco demo con il tuo.
+
+Se il template non è allegato, scaricalo:
+```
+git clone --depth 1 https://github.com/pewplay/pewplay-game-template.git
+```
+
+## 1. Come funziona PewPlay
+
+- Ogni gioco è un repo GitHub dell'organizzazione `pewplay` fatto di soli file statici, e viene pubblicato in `/<slug>/play/`.
+- Il sito mostra il gioco in un iframe che occupa **tutto lo spazio disponibile**: desktop, tablet, telefono in verticale e in orizzontale, schermo intero.
+- Il sito è **solo in inglese**: tutti i testi del gioco e di `game.json` vanno in inglese naturale.
+- Il sito blocca già lo scroll della pagina causato dai gesti dentro l'iframe. Il gioco non deve occuparsene, ma non deve nemmeno creare scroll suo.
+
+## 2. Nome e originalità
+
+- Se il nome non ti è stato indicato, scegli un **titolo** in inglese (1–4 parole) e uno **slug** in minuscolo con trattini. Lo slug è il nome del repo e l'indirizzo `pewplay.com/<slug>/`.
+- Lo slug deve essere **nuovo**:
+  - controlla `https://www.pewplay.com/sitemap.xml`, se riesci a leggerlo;
+  - prova `git ls-remote https://github.com/pewplay/<slug>.git`: se risponde, il nome è già usato;
+  - se non riesci a fare nessuno dei due controlli, scegli un nome poco comune e segnalalo nel riepilogo.
+- Ispirarsi a un **genere** va bene, copiare no. Non usare nomi, loghi, personaggi, grafica, suoni o testi di giochi o marchi commerciali, e non citarli mai: né nel gioco, né in `game.json`, né nei commenti. Vale anche per i nomi di giochi famosi usati come nome del genere.
+- Disegna tutta la grafica da codice (canvas, SVG, CSS o WebGL) e sintetizza i suoni con Web Audio. Niente immagini o suoni presi dal web, niente CDN, niente font esterni.
+
+## 3. Qualità richiesta
+
+Il gioco deve essere completo e rifinito come i migliori giochi casual per browser, non un prototipo:
+- menu iniziale, partita, fine partita con punteggio e pulsante "Play again";
+- animazioni, particelle e feedback ricchi;
+- record salvato.
+
+**Responsive**
+- Riempie l'intera finestra a qualsiasi dimensione e rapporto. Provalo almeno a 1280×720, 1920×1080, 390×844 (telefono verticale), 844×390 (telefono orizzontale) e 768×1024 (tablet).
+- Un'area di gioco a rapporto fisso va scalata e centrata, con uno sfondo coerente intorno (mai bande bianche). Se il gioco può adattarsi davvero alla forma dello schermo, ancora meglio.
+- I canvas devono tenere conto di `devicePixelRatio` per restare nitidi.
+- Ricalcola tutto su resize e cambio di orientamento.
+- `html, body { margin:0; height:100%; overflow:hidden }`, con `100dvh`. Niente scroll o overflow di nessun tipo.
+- `touch-action: none` sull'area di gioco, niente selezione di testo e niente menu contestuale.
+- Pulsanti e testi leggibili anche a 390px di larghezza: bersagli touch di almeno 44px.
+- Le coordinate di tocco e mouse devono essere corrette anche dopo lo scaling.
+
+**Mobile e touch**
+- Deve essere giocabile davvero col dito, usando i Pointer Events. Se servono comandi, metti pulsanti a schermo che non coprano l'azione, adatti sia al verticale sia all'orizzontale. Mouse e tastiera devono funzionare comunque.
+- L'audio parte solo dopo un gesto dell'utente. Aggiungi un pulsante mute.
+- Il gioco va in pausa quando la pagina è nascosta (`visibilitychange`).
+- Niente `alert()`, `confirm()` o `prompt()`: usa schermate dentro la pagina.
+
+**Tecnica**
+- Usa `index.html`, `style.css` e `game.js` (o pochi file JS), con codice leggibile e non minificato.
+- **Niente moduli ES** (`<script type="module">`): il gioco deve funzionare anche aperto con doppio clic dal disco (`file://`).
+- Nessuna richiesta di rete esterna e zero errori in console.
+- In `index.html` metti `<html lang="en">`, `<meta charset="utf-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` e `<title>` uguale al titolo del gioco. Usa solo percorsi relativi.
+- **localStorage**: tutte le chiavi hanno il prefisso `<slug>:` (nel template, `GAME_ID` = slug), perché tutti i giochi condividono lo stesso dominio.
+
+## 4. File da consegnare (cartella `<slug>/`)
+
+```
+<slug>/
+  index.html
+  style.css
+  game.js
+  LICENSE                        ← MIT, "Copyright (c) <anno> PewPlay" (come nel template)
+  game.json                      ← vedi sotto
+  preview.png                    ← icona 512×512
+  cover.png                      ← 1280×720
+  screenshots/1.png 2.png 3.png  ← 1280×720
+  .github/workflows/pewplay.yml  ← copiato identico dal template
+```
+
+Non mettere nella cartella file di lavoro, script di test o note.
+
+### game.json
+
+Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JSON valido indentato con 2 spazi. Regole per ogni campo:
+- `title`: il titolo del gioco.
+- `description`: UNA frase di 110–155 caratteri, specifica di questo gioco, che contenga "free" e "in your browser".
+- `about`: 2–3 paragrafi separati da `\n\n`, 90–180 parole in tutto: cosa si fa, cosa lo rende divertente, le meccaniche vere.
+- `howToPlay`: 2–4 frasi con obiettivo e regole reali.
+- `controls`: da 2 a 5 voci `{ "input", "action" }`, solo comandi che esistono davvero, compresi quelli touch.
+- `tips`: 3–4 consigli specifici, una frase ciascuno.
+- `faq`: 3 voci:
+  - "Is <Title> free to play?";
+  - una su telefono/tablet, con risposta onesta;
+  - una specifica del gioco.
+- `category`: una tra Action, Arcade, Board, Card, Casual, Educational, Puzzle, Racing, Sports, Strategy.
+- `tags`: 4–6 parole minuscole.
+- `author`: "PewPlay", salvo diversa indicazione.
+- `playMode`: SinglePlayer, MultiPlayer o Both.
+- `orientation`: any, landscape o portrait.
+- `cover`: "cover.png".
+- `screenshots`: ["screenshots/1.png", "screenshots/2.png", "screenshots/3.png"].
+- `added`: la data di oggi (AAAA-MM-GG).
+- `draft`: **false**. Il gioco viene pubblicato prima sul sito di anteprima e solo dopo, a mano, su quello pubblico.
+
+### Immagini (sono la vetrina del gioco: falle belle)
+
+- **screenshots 1–3** (1280×720): tre momenti diversi di partita vera e attraente. Niente schermate vuote, di caricamento o solo testo. Catturali con Playwright (o un browser headless) giocando davvero, oppure portando il gioco con uno script a uno stato reale interessante.
+- **cover.png** (1280×720): la migliore delle tre, o una composizione migliore presa dal gioco.
+- **preview.png** (512×512): un'**icona**, non uno screenshot rimpicciolito. Sfondo pieno su tutta l'immagine, senza bordi né trasparenza, e un soggetto riconoscibile nello stile del gioco. Tutto ciò che conta va nel **60% centrale**, perché il sito arrotonda molto gli angoli. Al massimo una parola corta, meglio nessuna. Deve restare leggibile anche ridotta a 96×96.
+
+## 5. Verifica prima di consegnare (obbligatoria)
+
+1. **Validatore ufficiale del sito:**
+   ```
+   git clone --depth 1 https://github.com/pewplay/pewplay.git
+   node pewplay/src/check-game.js ./<slug>
+   ```
+   Deve dare **zero ERRORI e zero AVVISI** (l'ultima riga deve essere "Risultato: pronto per PewPlay."). Se non riesci a scaricarlo, controlla a mano tutti i punti di questo documento.
+2. **Prova alle 5 dimensioni:** servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
+3. **Prova da disco:** aprilo anche da `file://.../<slug>/index.html`, senza errori.
+4. **Partite complete:** giocane una da desktop e una col touch: menu, partita, fine partita, Play again.
+
+## 6. Consegna
+
+- Crea uno zip chiamato **`pewplay-<slug>.zip`** con questa struttura esatta, che è quella usata dagli script di pubblicazione:
+  ```
+  pewplay-adapted-games/
+    <slug>/
+      index.html
+      ...
+  ```
+- Dammi lo zip come file scaricabile.
+- Poi scrivimi un breve riepilogo **in italiano**:
+  - titolo e slug scelti;
+  - cosa fa il gioco;
+  - come si comporta su desktop, telefono verticale, telefono orizzontale e tablet;
+  - eventuali problemi rimasti.
+- Se ti chiedo una correzione, rimandami lo zip completo aggiornato con lo stesso nome.
