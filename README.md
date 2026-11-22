@@ -14,7 +14,7 @@ Si lavora su `preview`, si controlla l'anteprima, poi si fa il merge in `main`.
 ## Creare un nuovo gioco
 
 1. Su GitHub: **Use this template → Create a new repository** nell'organizzazione PewPlay.
-   Il nome del repo diventa l'indirizzo: `space-invaders` → `pewplay.com/space-invaders/`.
+   Il nome del repo diventa l'indirizzo: `space-invaders` → `pewplay.com/space-invaders/`. Usa solo **minuscole**, numeri e trattini.
 2. Clona e crea il branch di lavoro:
    ```bash
    git checkout -b preview
