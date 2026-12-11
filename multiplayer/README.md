@@ -83,6 +83,19 @@ Le credenziali vere (account di servizio, token di GitHub o Cloudflare) **non va
 - **App Check** con reCAPTCHA Enterprise o v3: blocca chi usa il database fuori dai tuoi siti. Console Firebase → *App Check*.
 - **Limitare la chiave API** ai tuoi domini: Google Cloud Console → *API e servizi → Credenziali* → la chiave "Browser key" → *Referrer HTTP*: `https://www.pewplay.com/*`, `https://*.pewplay.pages.dev/*`, `http://localhost:*/*`.
 
+### Domini da autorizzare (sito pubblico **e** anteprima)
+
+L'online deve funzionare su `www.pewplay.com`, sull'anteprima `preview.pewplay.pages.dev` e sui deploy di Cloudflare (`<hash>.pewplay.pages.dev`). Se un dominio manca, il browser mostra errori che sembrano **CORS** o `403` verso `identitytoolkit.googleapis.com`: non è un problema del sito, è Firebase che rifiuta il dominio.
+
+1. **Firebase Console → Authentication → Settings → Authorized domains**: aggiungi `www.pewplay.com`, `pewplay.com`, `pewplay.pages.dev`, `preview.pewplay.pages.dev` (e `localhost` per le prove).
+2. **Authentication → Sign-in method**: *Anonymous* deve essere **attivo**.
+3. **Google Cloud Console → API e servizi → Credenziali → chiave "Browser key"**:
+   - *Referrer HTTP*: `https://www.pewplay.com/*`, `https://pewplay.com/*`, `https://pewplay.pages.dev/*`, `https://*.pewplay.pages.dev/*`, `http://localhost/*`, `http://localhost:*/*`;
+   - *Restrizioni API*: se ci sono, devono includere **Identity Toolkit API**, **Token Service API** e **Firebase Realtime Database API**.
+4. **App Check**: se lo attivi in modalità *Enforce*, registra anche i domini dell'anteprima, altrimenti lì l'online smette di funzionare.
+
+In caso di problemi, la console del browser (dentro il gioco) scrive `PewPlay MP: connessione non riuscita su <dominio> — <motivo>`.
+
 ### Limiti del piano gratuito (Spark)
 
 Il Realtime Database gratuito permette **100 connessioni contemporanee**, 1 GB di dati e 10 GB di download al mese. Per qualche decina di partite in contemporanea basta. Se il multiplayer pubblico cresce, passa al piano Blaze (a consumo: si paga solo oltre la quota gratuita) e imposta un avviso di budget.
