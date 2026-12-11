@@ -2,6 +2,14 @@
 
 Punto di partenza per creare un gioco su [PewPlay](https://www.pewplay.com). HTML/CSS/JS puri: niente build, niente dipendenze. Il gioco è **indipendente**: funziona aprendo `index.html`, dentro PewPlay o su qualunque altro sito.
 
+Ogni gioco creato da qui si gioca su **`https://www.pewplay.com/<nome-repo>/`**. Metti questo link in cima al README del gioco e nel campo *Website* del repo (*About → ⚙︎ → Website*): aiuta chi arriva da GitHub a trovare il gioco e rafforza il sito su Google.
+
+```markdown
+# Nome del gioco
+
+▶ **[Play Nome del gioco on PewPlay](https://www.pewplay.com/nome-repo/)** — free, in your browser, no download.
+```
+
 ## Branch
 
 | Branch | Dove finisce |
@@ -60,6 +68,10 @@ Quando va bene, merge di `preview` in `main`: si aggiorna il sito pubblico.
 │   ├── 1.png
 │   └── 2.png
 ├── og.png              ← (facoltativa) immagine per i link condivisi 1200×630; se manca viene generata
+├── multiplayer/        ← (facoltativa) online con codice o partita pubblica, vedi multiplayer/README.md
+├── LICENSE             ← MIT per il codice
+├── LICENSE-ASSETS      ← CC BY 4.0 per immagini, suoni e testi originali
+├── CREDITS.md          ← come citare il gioco + elenco dei file di terzi
 ├── PROMPT-AI.md        ← prompt per farsi creare un gioco da un'AI (non viene pubblicato)
 └── .github/workflows/pewplay.yml  ← collegamento a PewPlay, non toccarlo
 ```
@@ -112,8 +124,12 @@ Con `"$schema"` in cima, VS Code suggerisce i campi e segnala gli errori mentre 
 - Niente `alert()`/`confirm()`/`prompt()`: usa schermate dentro la pagina.
 - Swipe e rotella: non serve fare niente. Dentro PewPlay il sito impedisce a qualunque gioco di far scorrere la pagina (le parti scorrevoli del gioco continuano a scorrere) e mette `touch-action: none` sui `canvas`. Per scendere alle informazioni c'è la barra sotto il gioco. Aperto da solo, il gioco resta esattamente com'è nel repo.
 
+- **Multiplayer online**: usa solo il modulo comune in `multiplayer/` (progetto Firebase `pewplay-multiplayer`, già configurato). È l'unica eccezione alla regola "niente CDN": l'SDK Firebase si carica da gstatic.com solo quando il giocatore sceglie l'online. Il gioco deve restare giocabile anche offline. Su `game.json` metti `"playMode": "Both"` (o `"MultiPlayer"`) e il tag `"multiplayer"`.
+
 **Non consentito**
-- Codice server (Node, PHP, Python) o database.
+- Codice server (Node, PHP, Python) o database propri (per l'online c'è `multiplayer/`).
+- **Chat o testo libero tra giocatori** (anche nel multiplayer).
+- Sprite, suoni, musiche, font, loghi o nomi presi da giochi commerciali o da altri siti senza una licenza che lo permetta. Se usi file di terzi con licenza libera, elencali in `CREDITS.md`.
 - File oltre i 25 MB (limite Cloudflare Pages).
 
 ## Provare il gioco dentro il sito, in locale
@@ -136,6 +152,16 @@ npm run dev -- --games .. --only mio-gioco       # http://localhost:8080
 
 Il template contiene "dodge the blocks" con `game.json` compilato in ogni campo, copertina e screenshot: usalo come esempio: canvas nitido su schermi retina, loop con delta time, tastiera/mouse/touch, pausa automatica, record salvato. Tienilo, modificalo o cancellalo.
 
+## Multiplayer
+
+Vedi [`multiplayer/README.md`](multiplayer/README.md): stanza con codice, entra con codice e partita pubblica in coda, con una lobby già pronta (`PewPlayLobby.open(...)`). Nessuna chat.
+
 ## Licenza
 
-MIT
+- **Codice**: [MIT](LICENSE)
+- **Immagini, suoni e testi originali**: [CC BY 4.0](LICENSE-ASSETS)
+- **File di terzi**: la loro licenza, elencata in [CREDITS.md](CREDITS.md)
+
+Chiunque può usare, modificare e ridistribuire i giochi, anche a scopo commerciale, purché **citi PewPlay** e mantenga i file di licenza. La riga da copiare è in `CREDITS.md`.
+
+Quando crei un gioco dal template, in `CREDITS.md` sostituisci il titolo e il link con quelli del tuo gioco.

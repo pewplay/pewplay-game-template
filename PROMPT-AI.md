@@ -68,7 +68,9 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 **Tecnica**
 - Usa `index.html`, `style.css` e `game.js` (o pochi file JS), con codice leggibile e non minificato.
 - **Niente moduli ES** (`<script type="module">`): il gioco deve funzionare anche aperto con doppio clic dal disco (`file://`).
-- Nessuna richiesta di rete esterna e zero errori in console.
+- Nessuna richiesta di rete esterna e zero errori in console. Unica eccezione: il multiplayer online con la cartella `multiplayer/` del template (vedi `multiplayer/README.md`), mai con server o database propri.
+- **Niente chat** né testo libero tra giocatori.
+- **Solo grafica, suoni e font originali** (disegnati in codice o creati per il gioco) o con licenza libera elencata in `CREDITS.md`. Mai sprite, suoni, loghi o nomi di giochi commerciali.
 - In `index.html` metti `<html lang="en">`, `<meta charset="utf-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` e `<title>` uguale al titolo del gioco. Usa solo percorsi relativi.
 - **localStorage**: tutte le chiavi hanno il prefisso `<slug>:` (nel template, `GAME_ID` = slug), perché tutti i giochi condividono lo stesso dominio.
 
@@ -79,7 +81,10 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
   index.html
   style.css
   game.js
-  LICENSE                        ← MIT, "Copyright (c) <anno> PewPlay" (come nel template)
+  LICENSE                        ← copiato dal template (MIT per il codice)
+  LICENSE-ASSETS                 ← copiato dal template (CC BY 4.0 per immagini, suoni e testi)
+  CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
+  README.md                      ← titolo + link "Play on PewPlay" a https://www.pewplay.com/<slug>/
   game.json                      ← vedi sotto
   preview.png                    ← icona 512×512
   cover.png                      ← 1280×720
