@@ -68,6 +68,7 @@ Quando va bene, merge di `preview` in `main`: si aggiorna il sito pubblico.
 │   ├── 1.png
 │   └── 2.png
 ├── og.png              ← (facoltativa) immagine per i link condivisi 1200×630; se manca viene generata
+├── ui/                 ← interfaccia comune: pewplay-ui.css + pewplay-theme.js (vedi sotto)
 ├── multiplayer/        ← (facoltativa) online con codice o partita pubblica, vedi multiplayer/README.md
 ├── LICENSE             ← MIT per il codice
 ├── LICENSE-ASSETS      ← CC BY 4.0 per immagini, suoni e testi originali
@@ -111,6 +112,26 @@ Con `"$schema"` in cima, VS Code suggerisce i campi e segnala gli errori mentre 
 - **Screenshot**: gioca, premi il tasto per lo screenshot della finestra del browser (o usa gli strumenti per sviluppatori → "Capture screenshot") con la finestra a 1280×720.
 - **Copertina**: uno screenshot bello del gioco in azione va benissimo; meglio ancora un'immagine disegnata con i personaggi/elementi del gioco. Evita testo piccolo: il titolo lo aggiunge già il sito.
 
+## Interfaccia e grafica (uguale per tutti i giochi)
+
+Tutti i giochi devono sembrare parte di PewPlay: puliti, chiari, con lo stesso menu e lo stesso tema chiaro/scuro del sito. **Esempio completo da copiare: [`air-hockey`](https://github.com/pewplay/air-hockey) (branch `preview`).**
+
+1. **Copia la cartella `ui/`** e caricala in `<head>` in quest'ordine:
+   ```html
+   <script src="ui/pewplay-theme.js"></script>      <!-- tema chiaro/scuro come il sito -->
+   <link rel="stylesheet" href="ui/pewplay-ui.css">
+   <link rel="stylesheet" href="style.css">
+   ```
+2. **Tema chiaro e scuro.** `pewplay-theme.js` mette `<html data-theme="light|dark">` seguendo il tema del sito (anche quando lo si cambia col pulsante sole/luna) o, a gioco aperto da solo, quello del sistema. Nel CSS usa solo le variabili `--pp-*` (`--pp-bg`, `--pp-panel`, `--pp-text`…). Nel canvas tieni due palette e cambiala sull'evento `window` `pewplay-theme` (`PewPlayTheme.get()` dice il tema attuale).
+3. **Schermata iniziale** (`pp-start`): icona del gioco (SVG disegnato, 64 px), titolo, una frase; poi **una scheda per ogni modo di giocare** (`pp-mode`: disegnino SVG 16:9 `pp-mode-art`, titolo, una frase, eventuali opzioni con `pp-seg`, **un** pulsante viola `pp-btn primary`). Esempio: "vs Computer" (con Easy/Normal/Hard), "2 players", "Online". Sul telefono il CSS toglie i disegni, mette la prima scheda a tutta larghezza e le altre affiancate: deve stare in una schermata **senza scorrere** a 390×844, 360×640, 320×568 e 844×390.
+4. **Pausa, fine partita, attesa:** sempre lo stesso pannello piccolo `pp-overlay > pp-panel`: icona, stato in piccolo (`pp-eyebrow`: "Paused", "Game over"…), nome del gioco (`pp-title`), una frase (`pp-text`), pulsanti impilati (`pp-actions`, uno solo viola). "Main menu" riporta alla schermata iniziale.
+5. **Pulsanti pausa e audio:** `pp-iconbtn` con icone SVG, in alto a destra.
+6. **Campo di gioco:** stile semplice e pulito. Forme piene, poche linee sottili, colori del gioco ben distinti. **No**: texture rumorose, bagliori, ombre sfalsate, titoli a gradiente, font "a tema", look diversi tra menu e partita.
+7. **Contrasto:** testo almeno 4.5:1. Mai testo scuro su fondo scuro, mai bianco su colori chiari (giallo, verde, arancio). Il viola dei pulsanti è `#6a4af0` con testo bianco.
+8. **Online:** la schermata del multiplayer usa lo stesso pannello: `PewPlayLobby.open({ …, gameTitle: 'Nome del gioco' })`.
+
+Prima di pubblicare guarda davvero gli screenshot in **chiaro e scuro** a 1280×720, 390×844 e 844×390: menu, partita, pausa, fine.
+
 ## Regole per stare dentro PewPlay
 
 **Consentito**
@@ -124,7 +145,7 @@ Con `"$schema"` in cima, VS Code suggerisce i campi e segnala gli errori mentre 
 - Niente `alert()`/`confirm()`/`prompt()`: usa schermate dentro la pagina.
 - Swipe e rotella: non serve fare niente. Dentro PewPlay il sito impedisce a qualunque gioco di far scorrere la pagina (le parti scorrevoli del gioco continuano a scorrere) e mette `touch-action: none` sui `canvas`. Per scendere alle informazioni c'è la barra sotto il gioco. Aperto da solo, il gioco resta esattamente com'è nel repo.
 
-- **Multiplayer online**: usa solo il modulo comune in `multiplayer/` (progetto Firebase `pewplay-multiplayer`, già configurato). È l'unica eccezione alla regola "niente CDN": l'SDK Firebase si carica da gstatic.com solo quando il giocatore sceglie l'online. Il gioco deve restare giocabile anche offline. Su `game.json` metti `"playMode": "Both"` (o `"MultiPlayer"`) e il tag `"multiplayer"`.
+- **Multiplayer online**: usa solo il modulo comune in `multiplayer/` (progetto Firebase `pewplay-multiplayer`, già configurato). Sono le uniche eccezioni alla regola "niente CDN": l'SDK Firebase si carica da gstatic.com solo quando il giocatore sceglie l'online, e per il collegamento diretto tra i due giocatori il browser chiede il proprio indirizzo ai server STUN pubblici e gratuiti di Google e Cloudflare (nessun dato di gioco passa da lì). Il gioco deve restare giocabile anche offline. Su `game.json` metti `"playMode": "Both"` (o `"MultiPlayer"`) e il tag `"multiplayer"`.
 
 **Non consentito**
 - Codice server (Node, PHP, Python) o database propri (per l'online c'è `multiplayer/`).

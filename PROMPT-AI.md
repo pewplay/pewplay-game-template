@@ -46,6 +46,7 @@ git clone --depth 1 https://github.com/pewplay/pewplay-game-template.git
 
 Il gioco deve essere completo e rifinito come i migliori giochi casual per browser, non un prototipo:
 - menu iniziale, partita, fine partita con punteggio e pulsante "Play again";
+- **interfaccia PewPlay obbligatoria**: segui la sezione "Interfaccia e grafica" del `README.md` del template (cartella `ui/`: schermata iniziale a schede `pp-start`, pannello unico `pp-panel` per pausa e fine, tema chiaro/scuro che segue il sito con `pewplay-theme.js`, contrasto almeno 4.5:1). Grafica del campo semplice e pulita: forme piene, poche linee, niente bagliori, texture o titoli a gradiente. Esempio: il repo `pewplay/air-hockey` (branch `preview`);
 - animazioni, particelle e feedback ricchi;
 - record salvato.
 
@@ -68,7 +69,7 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 **Tecnica**
 - Usa `index.html`, `style.css` e `game.js` (o pochi file JS), con codice leggibile e non minificato.
 - **Niente moduli ES** (`<script type="module">`): il gioco deve funzionare anche aperto con doppio clic dal disco (`file://`).
-- Nessuna richiesta di rete esterna e zero errori in console. Unica eccezione: il multiplayer online con la cartella `multiplayer/` del template (vedi `multiplayer/README.md`), mai con server o database propri.
+- Nessuna richiesta di rete esterna e zero errori in console. Uniche eccezioni: il multiplayer online con la cartella `multiplayer/` del template (SDK Firebase da gstatic.com e server STUN pubblici per il collegamento diretto, vedi `multiplayer/README.md`), mai con server o database propri.
 - **Niente chat** né testo libero tra giocatori.
 - **Solo grafica, suoni e font originali** (disegnati in codice o creati per il gioco) o con licenza libera elencata in `CREDITS.md`. Mai sprite, suoni, loghi o nomi di giochi commerciali.
 - In `index.html` metti `<html lang="en">`, `<meta charset="utf-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` e `<title>` uguale al titolo del gioco. Usa solo percorsi relativi.
@@ -81,6 +82,8 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
   index.html
   style.css
   game.js
+  ui/pewplay-ui.css              ← copiato dal template
+  ui/pewplay-theme.js            ← copiato dal template
   LICENSE                        ← copiato dal template (MIT per il codice)
   LICENSE-ASSETS                 ← copiato dal template (CC BY 4.0 per immagini, suoni e testi)
   CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
@@ -131,7 +134,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
    node pewplay/src/check-game.js ./<slug>
    ```
    Deve dare **zero ERRORI e zero AVVISI** (l'ultima riga deve essere "Risultato: pronto per PewPlay."). Se non riesci a scaricarlo, controlla a mano tutti i punti di questo documento.
-2. **Prova alle 5 dimensioni:** servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
+2. **Prova alle 5 dimensioni, in tema chiaro e scuro** (`colorScheme` di Playwright): servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. La schermata iniziale deve stare tutta nello schermo senza scorrere. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
 3. **Prova da disco:** aprilo anche da `file://.../<slug>/index.html`, senza errori.
 4. **Partite complete:** giocane una da desktop e una col touch: menu, partita, fine partita, Play again.
 

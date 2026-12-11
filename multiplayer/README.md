@@ -6,7 +6,7 @@ Modulo comune a tutti i giochi PewPlay per giocare online, **senza chat**:
 - **Join with a code**: entri nella partita di un amico.
 - **Quick match**: partita pubblica, aspetti il prossimo giocatore che sceglie la stessa opzione.
 
-Tutto passa dal progetto Firebase **`pewplay-multiplayer`** (Realtime Database in Europa, `europe-west1`), condiviso da tutti i giochi. Ogni gioco ha il suo spazio separato: `rooms/<nome-repo>/…` e `queue/<nome-repo>/…`.
+Lobby e stanze passano dal progetto Firebase **`pewplay-multiplayer`** (Realtime Database in Europa, `europe-west1`), condiviso da tutti i giochi. Ogni gioco ha il suo spazio separato: `rooms/<nome-repo>/…` e `queue/<nome-repo>/…`.
 
 ## File
 
@@ -56,6 +56,33 @@ function startOnline(room) {
 ```
 
 Senza la lobby puoi chiamare direttamente `PewPlayMP.connect({ game })` e poi `createRoom({ max })`, `joinRoom(codice)` o `quickMatch({ max })`.
+
+## Collegamento diretto (WebRTC) — per i giochi veloci
+
+Nelle stanze da 2 giocatori il modulo apre da solo un **collegamento diretto** tra i due browser: Firebase serve solo a presentarli (offerta e risposta passano come eventi `rtc-…`, invisibili al gioco), poi i dati viaggiano da telefono a telefono con 20–60 ms di ritardo invece di 150–300. Per trovarsi i browser chiedono il proprio indirizzo ai server **STUN pubblici e gratuiti** di Google e Cloudflare: non ricevono dati di gioco. Se il collegamento diretto non riesce (alcune reti lo bloccano) tutto continua a passare da Firebase, senza fare niente.
+
+```js
+room.on('direct', open => { /* true: collegamento diretto aperto */ });
+room.on('direct-message', msg => { /* messaggi arrivati dal collegamento diretto */ });
+// stato continuo: veloce, può perdersi o arrivare fuori ordine → metti sempre un numero crescente
+if (!room.sendDirect({ k: 's', s: state })) room.replaceState(state);
+// messaggi che devono arrivare (colpi, punti): affidabili e in ordine
+if (!room.sendDirect({ k: 'hit', d: hit }, { reliable: true })) room.send('hit', hit);
+```
+
+## Giochi in tempo reale: come evitare lag e blocchi
+
+Regole provate su Air Hockey (`pewplay/air-hockey`, branch `preview`, funzioni `startOnline`, `hostSend`, `guestState`, `guestUpdate`, `watchdog`):
+
+1. **Un solo arbitro:** l'host calcola fisica e punteggio; l'altro manda solo il suo input/posizione.
+2. **Frequenza:** 60 aggiornamenti/s col collegamento diretto, 30/s via Firebase. Ogni messaggio ha un numero `n` crescente: scarta quelli vecchi.
+3. **Previsione:** chi riceve non disegna lo stato "com'era", ma dove sarà **adesso** (stato + metà del ping, con la stessa fisica del gioco) e corregge piano. L'oggetto dell'avversario si estrapola con la sua velocità.
+4. **Le proprie azioni le decide chi le fa:** il colpo della mia mazza lo calcolo sul mio schermo, lo mostro subito e lo mando all'host (messaggio affidabile). Un punto subito "in casa" del giocatore remoto si conferma dopo ~0,25 s, così un suo colpo in arrivo può ancora salvarlo.
+5. **Ping:** ognuno rimanda l'ultimo numero ricevuto dall'altro; mostra "Ping 40 ms · direct" in partita (verde ≤ 100, giallo ≤ 200, rosso oltre).
+6. **Nessuno resta bloccato:** se dall'altro non arriva niente per 4 s mostra "Waiting for your rival…" (con "Leave match"), dopo 15 s chiudi la partita. Chi tiene il gioco nascosto per 15 s esce dalla stanza; a `pagehide` chiama `room.leave()`.
+7. **Rivincita:** evento `again` da entrambi, poi l'host riparte da zero; niente suoni o effetti quando il punteggio torna 0–0.
+
+**Prove senza rete:** nel repo `pewplay` c'è `tools/mp-test/` con un finto SDK Firebase per giocare online tra due pagine di Playwright (anche con il collegamento diretto).
 
 ## Consigli
 
