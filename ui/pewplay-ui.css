@@ -207,6 +207,7 @@ html, body { background: var(--pp-bg); color: var(--pp-text); }
   .pp-start-lead { font-size: 13.5px; line-height: 1.4; }
   .pp-modes { grid-template-columns: 1fr 1fr; gap: 10px; }
   .pp-modes > .pp-mode:first-child { grid-column: 1 / -1; }
+  .pp-modes > .pp-mode:last-child:nth-child(even) { grid-column: 1 / -1; }   /* numero pari di schede: l'ultima non resta da sola */
   .pp-mode { padding: 14px; gap: 8px; border-radius: 16px; }
   .pp-mode-art { display: none; }
   .pp-mode-title { font-size: 16px; }

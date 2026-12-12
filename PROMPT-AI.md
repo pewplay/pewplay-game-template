@@ -60,6 +60,15 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 - Pulsanti e testi leggibili anche a 390px di larghezza: bersagli touch di almeno 44px.
 - Le coordinate di tocco e mouse devono essere corrette anche dopo lo scaling.
 
+**Giochi per due**
+
+**Giochi 1 contro 1: sempre tre modi.** Ogni gioco che si può giocare in due, uno contro l'altro (sport, giochi da tavolo, carte, duelli, a turni o in tempo reale), deve offrire **sempre**:
+1. **vs Computer** (con livelli), se il gioco lo permette;
+2. **2 giocatori in locale** sullo stesso dispositivo: metà schermo ciascuno o tastiere diverse nei giochi in tempo reale; a turni passando il dispositivo nei giochi a turni. Se ci sono carte o informazioni nascoste, tra un turno e l'altro mostra una schermata "Pass to Player 2" che copre il tavolo finché il giocatore non tocca "I'm ready";
+3. **Online** con il modulo comune `multiplayer/`: partita con **codice** da condividere, **entra con un codice** e **partita pubblica** (Quick match). La lobby `PewPlayLobby.open` le offre già tutte e tre.
+
+Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+
 **Mobile e touch**
 - Deve essere giocabile davvero col dito, usando i Pointer Events. Se servono comandi, metti pulsanti a schermo che non coprano l'azione, adatti sia al verticale sia all'orizzontale. Mouse e tastiera devono funzionare comunque.
 - L'audio parte solo dopo un gesto dell'utente. Aggiungi un pulsante mute.

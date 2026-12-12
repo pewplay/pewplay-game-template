@@ -8,6 +8,17 @@ Modulo comune a tutti i giochi PewPlay per giocare online, **senza chat**:
 
 Lobby e stanze passano dal progetto Firebase **`pewplay-multiplayer`** (Realtime Database in Europa, `europe-west1`), condiviso da tutti i giochi. Ogni gioco ha il suo spazio separato: `rooms/<nome-repo>/…` e `queue/<nome-repo>/…`.
 
+## Quando usarlo
+
+**Giochi 1 contro 1: sempre tre modi.** Ogni gioco che si può giocare in due, uno contro l'altro (sport, giochi da tavolo, carte, duelli, a turni o in tempo reale), deve offrire **sempre**:
+1. **vs Computer** (con livelli), se il gioco lo permette;
+2. **2 giocatori in locale** sullo stesso dispositivo: metà schermo ciascuno o tastiere diverse nei giochi in tempo reale; a turni passando il dispositivo nei giochi a turni. Se ci sono carte o informazioni nascoste, tra un turno e l'altro mostra una schermata "Pass to Player 2" che copre il tavolo finché il giocatore non tocca "I'm ready";
+3. **Online** con il modulo comune `multiplayer/`: partita con **codice** da condividere, **entra con un codice** e **partita pubblica** (Quick match). La lobby `PewPlayLobby.open` le offre già tutte e tre.
+
+Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+
+Per i giochi a turni: l'host tiene lo stato completo (mazzo, mani) e controlla ogni mossa; l'altro manda solo la mossa (`sendDirect(..., { reliable: true })` o `send`); l'host rimanda il tavolo con un numero crescente. Una mossa che arriva durante un'animazione va messa in coda, non scartata. Battito ogni 2 s (`setMine`) perché a turno fermo non passa nient'altro: "Waiting for your rival" dopo ~9 s, fine dopo ~30 s. Esempio: `scopa`.
+
 ## File
 
 | File | Cosa fa |

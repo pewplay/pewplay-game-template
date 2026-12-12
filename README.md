@@ -132,6 +132,17 @@ Tutti i giochi devono sembrare parte di PewPlay: puliti, chiari, con lo stesso m
 
 Prima di pubblicare guarda davvero gli screenshot in **chiaro e scuro** a 1280×720, 390×844 e 844×390: menu, partita, pausa, fine.
 
+## Giochi per due
+
+**Giochi 1 contro 1: sempre tre modi.** Ogni gioco che si può giocare in due, uno contro l'altro (sport, giochi da tavolo, carte, duelli, a turni o in tempo reale), deve offrire **sempre**:
+1. **vs Computer** (con livelli), se il gioco lo permette;
+2. **2 giocatori in locale** sullo stesso dispositivo: metà schermo ciascuno o tastiere diverse nei giochi in tempo reale; a turni passando il dispositivo nei giochi a turni. Se ci sono carte o informazioni nascoste, tra un turno e l'altro mostra una schermata "Pass to Player 2" che copre il tavolo finché il giocatore non tocca "I'm ready";
+3. **Online** con il modulo comune `multiplayer/`: partita con **codice** da condividere, **entra con un codice** e **partita pubblica** (Quick match). La lobby `PewPlayLobby.open` le offre già tutte e tre.
+
+Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+
+Esempi: `air-hockey` (tempo reale: metà schermo, online con collegamento diretto), `scopa` (a turni con carte nascoste).
+
 ## Regole per stare dentro PewPlay
 
 **Consentito**
