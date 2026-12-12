@@ -67,10 +67,14 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 2. **2 giocatori in locale** sullo stesso dispositivo: metà schermo ciascuno o tastiere diverse nei giochi in tempo reale; a turni passando il dispositivo nei giochi a turni. Se ci sono carte o informazioni nascoste, tra un turno e l'altro mostra una schermata "Pass to Player 2" che copre il tavolo finché il giocatore non tocca "I'm ready";
 3. **Online** con il modulo comune `multiplayer/`: partita con **codice** da condividere, **entra con un codice** e **partita pubblica** (Quick match). La lobby `PewPlayLobby.open` le offre già tutte e tre.
 
-Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+
+**Anche un gioco da soli con una sfida naturale** (duello sullo stesso campo, gara 1 contro 1, stessa partita e vince chi fa più punti, a turni) ha i tre modi per due, oltre ai suoi modi da soli (per esempio una scheda "Solo"). Segui le regole del duello nella sezione "Giochi per due" del `README.md` del template. Esempio: il repo `pewplay/snake` (branch `preview`).
 
 **Mobile e touch**
-- Deve essere giocabile davvero col dito, usando i Pointer Events. Se servono comandi, metti pulsanti a schermo che non coprano l'azione, adatti sia al verticale sia all'orizzontale. Mouse e tastiera devono funzionare comunque.
+- Deve essere giocabile davvero col dito, usando i Pointer Events. Mouse e tastiera devono funzionare comunque.
+- **Giochi in tempo reale (direzioni, salti, spari, rotazioni): comandi disegnati a schermo**, non solo swipe. Croce direzionale o levetta (raggio 52–76 px) più pulsanti d'azione (≥ 56 px), mostrati solo con lo schermo touch. Il campo si rimpicciolisce per fare spazio ai comandi, che non lo coprono mai: in verticale sotto il campo, in orizzontale ai lati.
+- **In "2 players" ogni giocatore ha i suoi comandi**: in verticale uno sotto e uno sopra il campo, in orizzontale uno a sinistra e uno a destra, con l'etichetta P1/P2 nel colore del giocatore. Devono funzionare due dita insieme (un `pointerId` per comando). Dettagli al punto 9 di "Interfaccia e grafica" del `README.md`; esempio `pewplay/snake`.
 - L'audio parte solo dopo un gesto dell'utente. Aggiungi un pulsante mute.
 - Il gioco va in pausa quando la pagina è nascosta (`visibilitychange`).
 - Niente `alert()`, `confirm()` o `prompt()`: usa schermate dentro la pagina.
@@ -115,7 +119,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 - `howToPlay`: 2–4 frasi con obiettivo e regole reali.
 - `controls`: da 2 a 5 voci `{ "input", "action" }`, solo comandi che esistono davvero, compresi quelli touch.
 - `tips`: 3–4 consigli specifici, una frase ciascuno.
-- `faq`: 3 voci:
+- `faq`: 3 voci (5 nei giochi per due: aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
   - "Is <Title> free to play?";
   - una su telefono/tablet, con risposta onesta;
   - una specifica del gioco.
@@ -146,6 +150,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 2. **Prova alle 5 dimensioni, in tema chiaro e scuro** (`colorScheme` di Playwright): servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. La schermata iniziale deve stare tutta nello schermo senza scorrere. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
 3. **Prova da disco:** aprilo anche da `file://.../<slug>/index.html`, senza errori.
 4. **Partite complete:** giocane una da desktop e una col touch: menu, partita, fine partita, Play again.
+5. **Comandi touch:** a 390×844 e 844×390 con touch attivo, i comandi a schermo si vedono, non coprono il campo e rispondono. In "2 players" prova due tocchi insieme (CDP `Input.dispatchTouchEvent` con due punti): ognuno deve muovere il suo giocatore.
 
 ## 6. Consegna
 

@@ -17,6 +17,10 @@ Lobby e stanze passano dal progetto Firebase **`pewplay-multiplayer`** (Realtime
 
 Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
 
+Vale anche per i giochi da soli che hanno una sfida naturale (vedi "Giochi per due" nel `README.md` del template; esempio `snake`: scheda Solo più le tre schede per due).
+
+Per i giochi a passi su griglia (serpenti, labirinti): l'host fa avanzare la partita e manda lo stato a ogni passo (più un battito per il ping); l'altro manda solo le svolte come messaggi affidabili e fa scivolare le teste fino al passo successivo usando la fase del passo ricevuta più metà del ping. Esempio: `snake`.
+
 Per i giochi a turni: l'host tiene lo stato completo (mazzo, mani) e controlla ogni mossa; l'altro manda solo la mossa (`sendDirect(..., { reliable: true })` o `send`); l'host rimanda il tavolo con un numero crescente. Una mossa che arriva durante un'animazione va messa in coda, non scartata. Battito ogni 2 s (`setMine`) perché a turno fermo non passa nient'altro: "Waiting for your rival" dopo ~9 s, fine dopo ~30 s. Esempio: `scopa`.
 
 ## File

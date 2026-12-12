@@ -129,6 +129,13 @@ Tutti i giochi devono sembrare parte di PewPlay: puliti, chiari, con lo stesso m
 6. **Campo di gioco:** stile semplice e pulito. Forme piene, poche linee sottili, colori del gioco ben distinti. **No**: texture rumorose, bagliori, ombre sfalsate, titoli a gradiente, font "a tema", look diversi tra menu e partita.
 7. **Contrasto:** testo almeno 4.5:1. Mai testo scuro su fondo scuro, mai bianco su colori chiari (giallo, verde, arancio). Il viola dei pulsanti è `#6a4af0` con testo bianco.
 8. **Online:** la schermata del multiplayer usa lo stesso pannello: `PewPlayLobby.open({ …, gameTitle: 'Nome del gioco' })`.
+9. **Comandi sul telefono (obbligatori nei giochi in tempo reale).** Lo swipe da solo non basta: è impreciso e il dito copre il gioco. Se il gioco si muove con le direzioni o con dei tasti (serpente, labirinto, navicella, corsa, pezzi che cadono, picchiaduro…), su telefono e tablet mostra **comandi disegnati a schermo**:
+   - una **croce direzionale** (4 frecce in un cerchio, raggio 52–76 px, si può trascinare il dito da una freccia all'altra) o una levetta, più gli eventuali pulsanti d'azione (≥ 56 px);
+   - **lo spazio è riservato**: il campo si rimpicciolisce per far posto ai comandi, che non stanno mai sopra il campo di gioco. Telefono verticale: comandi sotto il campo. Orizzontale: a lato (croce a sinistra o a destra, azioni dall'altra parte);
+   - **in "2 players" ogni giocatore ha i suoi comandi**: in verticale uno sotto e uno sopra il campo, in orizzontale uno a sinistra e uno a destra, con un'etichetta "P1"/"P2" del colore del giocatore. Devono funzionare **due dita insieme** (Pointer Events con `pointerId`, un dito per comando);
+   - si mostrano solo con lo schermo touch (`matchMedia('(pointer: coarse)')` o al primo `pointerType === 'touch'`); con mouse e tastiera non ci sono. Swipe e tocco possono restare come alternativa sul resto dello schermo;
+   - la direzione premuta si vede (freccia evidenziata nel colore del giocatore), i comandi seguono il tema chiaro/scuro.
+   Esempio: [`snake`](https://github.com/pewplay/snake) (branch `preview`, funzioni `pads`, `freeArea`, `drawPads`). I giochi a turni o col trascinamento diretto dei pezzi (carte, tavolo, puzzle) non ne hanno bisogno.
 
 Prima di pubblicare guarda davvero gli screenshot in **chiaro e scuro** a 1280×720, 390×844 e 844×390: menu, partita, pausa, fine.
 
@@ -141,7 +148,11 @@ Prima di pubblicare guarda davvero gli screenshot in **chiaro e scuro** a 1280×
 
 Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). Vale anche se nel file di stato `multiplayer` è `false`. In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
 
-Esempi: `air-hockey` (tempo reale: metà schermo, online con collegamento diretto), `scopa` (a turni con carte nascoste).
+**Anche i giochi "da soli" con una sfida naturale** hanno i tre modi: tieni i modi da soli che ci sono (per esempio una scheda "Solo" con le sue opzioni) e aggiungi le schede per due. Esempi di sfida: duello sullo stesso campo (snake, conquista di territorio), campi affiancati con attacchi all'avversario (blocchi che cadono), gara 1 contro 1 (corse), stessa partita con lo stesso seme e vince chi fa più punti (quiz, calcolo, acchiappa-talpe, griglie di parole), a turni (tiri, sequenze da ripetere, impiccato, indovina il codice). I giochi davvero solitari (solitari di carte, puzzle a livelli) restano da soli.
+
+Regole del duello: round brevi (circa 1 minuto, con un vincitore anche allo scadere del tempo), partita al meglio di qualche round, conto alla rovescia e scritta "Round N" prima di ogni round, nomi chiari nel punteggio ("You"/"CPU", "Player 1"/"Player 2", online "You"/"Rival", con "You" sempre per primo e sempre dello stesso colore). In "2 players" sul telefono ogni giocatore ha i suoi comandi a schermo (punto 9 di "Interfaccia e grafica").
+
+Esempi: `air-hockey` (tempo reale: metà schermo, online con collegamento diretto), `snake` (gioco da soli con duello: scheda Solo + tre schede per due, croci direzionali separate per i due giocatori, online con host arbitro), `scopa` (a turni con carte nascoste).
 
 ## Regole per stare dentro PewPlay
 
