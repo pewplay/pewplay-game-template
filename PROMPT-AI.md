@@ -75,6 +75,7 @@ Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "
 - Deve essere giocabile davvero col dito, usando i Pointer Events. Mouse e tastiera devono funzionare comunque.
 - **Giochi in tempo reale (direzioni, salti, spari, rotazioni): comandi disegnati a schermo**, non solo swipe. Croce direzionale o levetta (raggio 46–76 px) più pulsanti d'azione (≥ 56 px), mostrati solo con lo schermo touch. I comandi non coprono mai il campo e il campo prende **tutto lo spazio che resta**: prova le disposizioni possibili (comandi sotto il campo, oppure ai lati) e scegli quella che lascia il campo più grande, ricalcolando a ogni resize.
 - **In "2 players" ogni giocatore ha i suoi comandi, tutti e due sotto: P1 a sinistra e P2 a destra** (in orizzontale anche ai due lati del campo), mai uno sopra e uno sotto. Colore del giocatore ben visibile, due dita insieme (un `pointerId` per comando). Dettagli al punto 9 di "Interfaccia e grafica" del `README.md`; esempi `pewplay/snake`, `pewplay/blast-maze`, `pewplay/alien-wave`.
+- **Margini dal bordo dello schermo**: niente tocca il bordo. Campo, punteggio e scritte ad almeno 16 px dai lati e dal fondo; comandi a schermo ad almeno 24 px dai lati e 26 px dal fondo (lontani da angoli arrotondati e barra dei gesti), con 14 px tra comandi e campo; pulsanti pausa/audio a 12 px. Aggiungi sempre la zona sicura `env(safe-area-inset-*)`. Dettagli al punto 10 di "Interfaccia e grafica" del `README.md`.
 - L'audio parte solo dopo un gesto dell'utente. Aggiungi un pulsante mute.
 - Il gioco va in pausa quando la pagina è nascosta (`visibilitychange`).
 - Niente `alert()`, `confirm()` o `prompt()`: usa schermate dentro la pagina.
@@ -150,7 +151,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 2. **Prova alle 5 dimensioni, in tema chiaro e scuro** (`colorScheme` di Playwright): servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. La schermata iniziale deve stare tutta nello schermo senza scorrere. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
 3. **Prova da disco:** aprilo anche da `file://.../<slug>/index.html`, senza errori.
 4. **Partite complete:** giocane una da desktop e una col touch: menu, partita, fine partita, Play again.
-5. **Comandi touch:** a 390×844, 320×568, 844×390 e 768×1024 con touch attivo, i comandi a schermo si vedono, non coprono il campo, non lasciano spazio sprecato (il campo è il più grande possibile) e rispondono. In "2 players" prova due tocchi insieme (CDP `Input.dispatchTouchEvent` con due punti): ognuno deve muovere il suo giocatore.
+5. **Comandi touch:** a 390×844, 320×568, 844×390 e 768×1024 con touch attivo, i comandi a schermo si vedono, non coprono il campo, non lasciano spazio sprecato (il campo è il più grande possibile), rispettano i margini dal bordo e rispondono. In "2 players" prova due tocchi insieme (CDP `Input.dispatchTouchEvent` con due punti): ognuno deve muovere il suo giocatore.
 
 ## 6. Consegna
 
