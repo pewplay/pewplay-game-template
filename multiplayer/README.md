@@ -30,6 +30,7 @@ Per i giochi a turni: l'host tiene lo stato completo (mazzo, mani) e controlla o
 | `firebase-config.js` | configurazione web del progetto (uguale per tutti i giochi) |
 | `pewplay-mp.js` | il motore: stanze, coda pubblica, stato condiviso, eventi, pulizia |
 | `pewplay-lobby.js` | la schermata standard con le tre scelte (facoltativa ma consigliata) |
+| `pewplay-net.js` | **obbligatorio nei giochi in tempo reale**: orario e numero dei messaggi, scarto degli orologi, età, invio a ritmo fisso, jitter/persi, ping, riquadro di rete, sonde per le prove (vedi "Giochi in tempo reale") |
 | `database.rules.json` | le regole di sicurezza del database (già pubblicate sul progetto) |
 
 ## Usarlo in un gioco
@@ -40,6 +41,7 @@ Copia la cartella `multiplayer/` nel repo del gioco, poi in `index.html` **prima
 <script src="multiplayer/firebase-config.js"></script>
 <script src="multiplayer/pewplay-mp.js"></script>
 <script src="multiplayer/pewplay-lobby.js"></script>
+<script src="multiplayer/pewplay-net.js"></script>   <!-- solo nei giochi in tempo reale -->
 <script src="game.js"></script>
 ```
 
@@ -99,28 +101,33 @@ aggiunge un server TURN per "velocizzare" (TURN serve solo a collegarsi quando i
    `requestAnimationFrame` in cui si disegna. Se serve un limite fisico, si limita la **velocità** (spostamento massimo
    per passo di fisica, usato per i colpi) senza far rimanere indietro il pezzo disegnato. Lo stesso vale per i tasti:
    la mossa parte nel fotogramma in cui il tasto viene premuto.
-3. **Messaggi con numero e orario.** Ogni messaggio ha `n` crescente (scarta i vecchi e conta i mancanti = pacchetti
-   persi) e `t` = orario dell'host (`performance.now()`). L'ospite stima lo scarto degli orologi col ping (come NTP:
-   tiene il campione con il ping più basso degli ultimi ~5 s) e calcola l'età vera di ogni stato: `età = adesso - (t +
-   scarto)`. Si estrapola con l'età, non con l'ora di arrivo.
-4. **Pezzo dell'avversario:** si disegna all'ultima posizione ricevuta + velocità × età (con un limite, es. 100 ms).
-   Nessuna interpolazione a costante fissa sopra (`v.op.x += … * dt * 30`): al massimo una correzione che recupera
-   l'errore in ≤ 50 ms, e solo se il jitter misurato lo richiede.
+3. **Usa `pewplay-net.js`, non riscriverlo.** `const net = PewPlayNet.create(room, { getState, onState, onEvent,
+   pingEl })` e `net.frame(dt)` a ogni fotogramma. Il modulo mette a ogni messaggio `n` crescente (scarta i vecchi,
+   conta persi e arrivati tardi) e `t` = orario di chi lo manda, stima lo scarto degli orologi come NTP (campione con
+   il ping più basso degli ultimi 5 s) e passa a `onState(dati, età)` l'**età vera** del messaggio in ms. Manda da solo
+   a 60/s col diretto e 30/s via Firebase. Eventi affidabili (colpi, punti): `net.event(tipo, dati)` → `onEvent(tipo,
+   dati, età)`; `net.ageOf(t)` dà l'età di un orario dell'altro (es. l'istante di un colpo). Se al modulo manca
+   qualcosa, miglioralo nel template e ricopialo in tutti i giochi che lo usano.
+4. **Pezzo dell'avversario:** si disegna all'ultima posizione ricevuta + velocità × età (`net.extrapolate(x, v, età)`,
+   tetto 100 ms). Nessuna interpolazione a costante fissa sopra (`v.op.x += … * dt * 30`): al massimo
+   `net.correct(obj, target, dt, 50)`, e solo se il jitter misurato lo richiede.
 5. **Palla prevista in locale.** Chi riceve fa girare la palla con **la stessa fisica** dell'host a ogni fotogramma
    (pareti comprese). Quando arriva uno stato: lo porta avanti di `età` con la fisica, confronta con la palla locale;
-   errore piccolo → correzione in ≤ 100 ms, errore grande (colpo dell'altro, goal) → salto. Niente inseguimento
-   costante della posizione ricevuta (`ball.x += (tgt.x - ball.x) * dt * 28`): crea l'effetto "palla che insegue".
+   errore piccolo → `net.correct(ball, prevista, dt, 80, soglia)` (≤ 100 ms), errore grande (colpo dell'altro, goal) →
+   salto. Niente inseguimento costante della posizione ricevuta (`ball.x += (tgt.x - ball.x) * dt * 28`): crea
+   l'effetto "palla che insegue".
 6. **Le proprie azioni le decide chi le fa:** il colpo della mia racchetta lo calcolo sul mio schermo nel fotogramma del
    contatto, cambio subito la palla locale e lo mando all'host (messaggio affidabile, con `n` e `t`); l'host lo applica
    riportandolo all'istante del colpo. Un punto subito "in casa" del giocatore remoto si conferma dopo ~0,25 s, così un
    suo colpo in arrivo può ancora salvarlo.
 7. **Loop stabile:** fisica a passo fisso (es. 120 passi/s con accumulatore) e disegno in `requestAnimationFrame`;
-   invio a 60/s col diretto e 30/s via Firebase con un accumulatore separato (non legato agli fps); niente oggetti
+   l'invio lo fa `net.frame(dt)` col suo ritmo (non legato agli fps); niente oggetti
    nuovi a ogni fotogramma nel loop caldo (meno pause del garbage collector).
-8. **Misurare la rete:** `room.netStats()` (in `pewplay-mp.js`; se la tua copia non ce l'ha, aggiungilo nel template
-   — versione 1.3.0 — e copialo): da `RTCPeerConnection.getStats()` RTT della coppia di candidati attiva, più jitter e
-   persi calcolati dal gioco con `n` e `t`. In partita: "Ping 40 ms · direct" (verde ≤ 100, giallo ≤ 200, rosso oltre);
-   un riquadro piccolo con RTT, jitter, persi %, età dell'ultimo stato, fps e tempo del fotogramma, che si apre
+8. **Misurare la rete:** `net.stats()` → RTT visto dal gioco, RTT della sola rete (`room.netStats()` di
+   `pewplay-mp.js` 1.3.0, da `getStats` del collegamento diretto), jitter, persi %, arrivati tardi, età, fps. Con
+   `pingEl` il modulo scrive "Ping 40 ms · direct" e mette `data-level="good|ok|bad"` (colora verde ≤ 100, giallo
+   ≤ 200, rosso oltre; nel canvas disegnalo tu da `net.stats()`). Il riquadro di rete (RTT, jitter, persi, età, fps,
+   tempo del fotogramma) lo fa il modulo e si apre
    **solo** con la combinazione `Ctrl + Alt + Shift + N` (mai usata dai giochi: nessun tasto singolo, così non si apre
    giocando), con `?netdebug` nell'indirizzo o, sul telefono, tenendo premuta per 3 s la scritta del ping. Il gioco
    non deve reagire a quella combinazione in nessun altro modo.
@@ -130,14 +137,17 @@ aggiunge un server TURN per "velocizzare" (TURN serve solo a collegarsi quando i
 10. **Rivincita:** evento `again` da entrambi, poi l'host riparte da zero; niente suoni o effetti quando il punteggio
    torna 0–0.
 
-**Prova obbligatoria della latenza** (su una copia del gioco con hook `window.__test`, mai nel repo):
-- **comando locale**: dopo un `pointermove`, al fotogramma successivo il proprio pezzo è sul puntatore (errore ≈ 0;
-  prima la funzione d'inseguimento lasciava indietro metà distanza);
-- **rete simulata**: ritardo aggiunto nell'hook (0, 50, 100, 150 ms, ± 20 ms di jitter, 2% persi) sui messaggi del
-  collegamento diretto: la palla sullo schermo dell'ospite resta entro pochi pixel da quella dell'host riportata allo
-  stesso istante, la racchetta dell'avversario non resta indietro più di velocità × jitter, il colpo dell'ospite cambia
-  la palla nello stesso fotogramma sul suo schermo;
-- annota nel commit i numeri misurati (prima/dopo).
+**Sonde per le prove:** il gioco registra `net.probe('ball', () => [x, y])`, `net.probe('p0', …)` (pezzo dell'host),
+`net.probe('p1', …)` (pezzo dell'ospite) in coordinate del gioco, uguali sui due schermi, e `net.probe('meScreen', () =>
+[clientX, clientY])` del proprio pezzo sullo schermo. Le sonde restano nel gioco (costano niente e servono alle prove).
+
+**Prova obbligatoria della latenza**, senza hook: `node pewplay/tools/mp-test/lag-test.cjs <url> [--delay 0,50,100,150]
+[--jitter 20] [--loss 2]` (passi per avviare la partita dopo la lobby: `"online": {"host": [...], "guest": [...]}` nella
+ricetta `pewplay/tools/revisione/ricette/<gioco>.json`). Controlla:
+- **comando locale**: errore ≈ 0 px al fotogramma dopo il movimento del puntatore (lo strumento fallisce oltre 2 px);
+- **rete simulata**: la palla dell'ospite resta vicina a quella dell'host (la differenza cresce poco col ritardo), il
+  pezzo dell'avversario non resta indietro più di velocità × (età + jitter);
+- prova anche `--no-direct`; annota nel commit e nelle note i numeri prima/dopo.
 
 **Prove senza rete:** nel repo `pewplay` c'è `tools/mp-test/` con un finto SDK Firebase per giocare online tra due pagine di Playwright (anche con il collegamento diretto).
 

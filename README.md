@@ -149,6 +149,16 @@ Tutti i giochi devono sembrare parte di PewPlay: puliti, chiari, con lo stesso m
    - **dentro il sito**: di solito il gioco sta sotto la barra del sito (indietro, tema, schermo intero), che sul telefono è già lontana dagli angoli. Ma **a schermo intero**, in orizzontale e aperto da solo, gli angoli del gioco sono quelli dello schermo: le regole qui sopra valgono sempre. Per vedere il gioco nella pagina del sito: `node tools/page-preview/page-preview.mjs ../<gioco> /tmp/pagina` nel repo `pewplay`;
    - **controllo**: `python3 tools/corner-check/corner-check.py screenshot.png` nel repo `pewplay` segnala ciò che finirebbe tagliato da angoli di 55 px (lo sfondo a tutto schermo può essere segnalato senza problemi: guarda l'angolo ingrandito).
 
+11. **Accessibilità.**
+   - **Due giocatori riconoscibili anche senza colori:** oltre al colore, una lettera o forma (P1/P2, cerchio/quadrato,
+     bordo pieno/tratteggiato) su pezzi, punteggio e comandi a schermo. Le due tinte vanno scelte distinte anche per
+     chi non distingue rosso e verde (es. blu e arancio).
+   - **Meno movimento:** con `matchMedia('(prefers-reduced-motion: reduce)')` niente scosse dello schermo, lampi,
+     particelle a raffica né transizioni lunghe; il gioco resta uguale.
+   - **Tastiera:** tutto il menu e i pannelli si usano con Tab/Invio/Esc, con il contorno del focus visibile
+     (`:focus-visible`); nei giochi che lo permettono, si gioca anche solo da tastiera.
+   - Pulsanti con `aria-label`, canvas con `role="img"` e una `aria-label` breve.
+
 Prima di pubblicare guarda davvero gli screenshot in **chiaro e scuro** a 1280×720, 390×844, 320×568 e 844×390: menu, partita, pausa, fine, e controlla che niente tocchi il bordo dello schermo.
 
 ## Giochi per due
