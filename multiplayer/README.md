@@ -87,15 +87,55 @@ if (!room.sendDirect({ k: 'hit', d: hit }, { reliable: true })) room.send('hit',
 
 ## Giochi in tempo reale: come evitare lag e blocchi
 
-Regole provate su Air Hockey (`pewplay/air-hockey`, branch `preview`, funzioni `startOnline`, `hostSend`, `guestState`, `guestUpdate`, `watchdog`):
+Obiettivo (proprietario, 13/12): **il proprio pezzo (racchetta, mazza, personaggio) risponde nello stesso fotogramma
+al mouse o al dito, e la palla non sembra mai arrivare in ritardo rispetto al colpo**, anche col collegamento diretto.
+Il ritardo va prima **tolto dal codice** e poi **misurato**: non si alza la frequenza (es. da 60 a 120/s) né si
+aggiunge un server TURN per "velocizzare" (TURN serve solo a collegarsi quando il diretto non riesce).
 
 1. **Un solo arbitro:** l'host calcola fisica e punteggio; l'altro manda solo il suo input/posizione.
-2. **Frequenza:** 60 aggiornamenti/s col collegamento diretto, 30/s via Firebase. Ogni messaggio ha un numero `n` crescente: scarta quelli vecchi.
-3. **Previsione:** chi riceve non disegna lo stato "com'era", ma dove sarà **adesso** (stato + metà del ping, con la stessa fisica del gioco) e corregge piano. L'oggetto dell'avversario si estrapola con la sua velocità.
-4. **Le proprie azioni le decide chi le fa:** il colpo della mia mazza lo calcolo sul mio schermo, lo mostro subito e lo mando all'host (messaggio affidabile). Un punto subito "in casa" del giocatore remoto si conferma dopo ~0,25 s, così un suo colpo in arrivo può ancora salvarlo.
-5. **Ping:** ognuno rimanda l'ultimo numero ricevuto dall'altro; mostra "Ping 40 ms · direct" in partita (verde ≤ 100, giallo ≤ 200, rosso oltre).
-6. **Nessuno resta bloccato:** se dall'altro non arriva niente per 4 s mostra "Waiting for your rival…" (con "Leave match"), dopo 15 s chiudi la partita. Chi tiene il gioco nascosto per 15 s esce dalla stanza; a `pagehide` chiama `room.leave()`.
-7. **Rivincita:** evento `again` da entrambi, poi l'host riparte da zero; niente suoni o effetti quando il punteggio torna 0–0.
+2. **Niente ritardo nel proprio comando.** Il proprio pezzo va **subito** dove sta il puntatore: niente inseguimento
+   tipo `p.x += (tx - p.x) * Math.min(1, dt * 30)` (a 60 fps fa metà strada per fotogramma = ritardo anche offline).
+   Si usa l'ultima posizione di `pointermove` (con `getCoalescedEvents()` se c'è) letta nello stesso
+   `requestAnimationFrame` in cui si disegna. Se serve un limite fisico, si limita la **velocità** (spostamento massimo
+   per passo di fisica, usato per i colpi) senza far rimanere indietro il pezzo disegnato. Lo stesso vale per i tasti:
+   la mossa parte nel fotogramma in cui il tasto viene premuto.
+3. **Messaggi con numero e orario.** Ogni messaggio ha `n` crescente (scarta i vecchi e conta i mancanti = pacchetti
+   persi) e `t` = orario dell'host (`performance.now()`). L'ospite stima lo scarto degli orologi col ping (come NTP:
+   tiene il campione con il ping più basso degli ultimi ~5 s) e calcola l'età vera di ogni stato: `età = adesso - (t +
+   scarto)`. Si estrapola con l'età, non con l'ora di arrivo.
+4. **Pezzo dell'avversario:** si disegna all'ultima posizione ricevuta + velocità × età (con un limite, es. 100 ms).
+   Nessuna interpolazione a costante fissa sopra (`v.op.x += … * dt * 30`): al massimo una correzione che recupera
+   l'errore in ≤ 50 ms, e solo se il jitter misurato lo richiede.
+5. **Palla prevista in locale.** Chi riceve fa girare la palla con **la stessa fisica** dell'host a ogni fotogramma
+   (pareti comprese). Quando arriva uno stato: lo porta avanti di `età` con la fisica, confronta con la palla locale;
+   errore piccolo → correzione in ≤ 100 ms, errore grande (colpo dell'altro, goal) → salto. Niente inseguimento
+   costante della posizione ricevuta (`ball.x += (tgt.x - ball.x) * dt * 28`): crea l'effetto "palla che insegue".
+6. **Le proprie azioni le decide chi le fa:** il colpo della mia racchetta lo calcolo sul mio schermo nel fotogramma del
+   contatto, cambio subito la palla locale e lo mando all'host (messaggio affidabile, con `n` e `t`); l'host lo applica
+   riportandolo all'istante del colpo. Un punto subito "in casa" del giocatore remoto si conferma dopo ~0,25 s, così un
+   suo colpo in arrivo può ancora salvarlo.
+7. **Loop stabile:** fisica a passo fisso (es. 120 passi/s con accumulatore) e disegno in `requestAnimationFrame`;
+   invio a 60/s col diretto e 30/s via Firebase con un accumulatore separato (non legato agli fps); niente oggetti
+   nuovi a ogni fotogramma nel loop caldo (meno pause del garbage collector).
+8. **Misurare la rete:** `room.netStats()` (in `pewplay-mp.js`; se la tua copia non ce l'ha, aggiungilo nel template
+   — versione 1.3.0 — e copialo): da `RTCPeerConnection.getStats()` RTT della coppia di candidati attiva, più jitter e
+   persi calcolati dal gioco con `n` e `t`. In partita: "Ping 40 ms · direct" (verde ≤ 100, giallo ≤ 200, rosso oltre);
+   con il tasto `D` (o `?netdebug` nell'indirizzo) un riquadro piccolo con RTT, jitter, persi %, età dell'ultimo
+   stato, fps e tempo del fotogramma.
+9. **Nessuno resta bloccato:** se dall'altro non arriva niente per 4 s mostra "Waiting for your rival…" (con "Leave
+   match"), dopo 15 s chiudi la partita. Chi tiene il gioco nascosto per 15 s esce dalla stanza; a `pagehide` chiama
+   `room.leave()`.
+10. **Rivincita:** evento `again` da entrambi, poi l'host riparte da zero; niente suoni o effetti quando il punteggio
+   torna 0–0.
+
+**Prova obbligatoria della latenza** (su una copia del gioco con hook `window.__test`, mai nel repo):
+- **comando locale**: dopo un `pointermove`, al fotogramma successivo il proprio pezzo è sul puntatore (errore ≈ 0;
+  prima la funzione d'inseguimento lasciava indietro metà distanza);
+- **rete simulata**: ritardo aggiunto nell'hook (0, 50, 100, 150 ms, ± 20 ms di jitter, 2% persi) sui messaggi del
+  collegamento diretto: la palla sullo schermo dell'ospite resta entro pochi pixel da quella dell'host riportata allo
+  stesso istante, la racchetta dell'avversario non resta indietro più di velocità × jitter, il colpo dell'ospite cambia
+  la palla nello stesso fotogramma sul suo schermo;
+- annota nel commit i numeri misurati (prima/dopo).
 
 **Prove senza rete:** nel repo `pewplay` c'è `tools/mp-test/` con un finto SDK Firebase per giocare online tra due pagine di Playwright (anche con il collegamento diretto).
 
