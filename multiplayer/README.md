@@ -120,8 +120,10 @@ aggiunge un server TURN per "velocizzare" (TURN serve solo a collegarsi quando i
 8. **Misurare la rete:** `room.netStats()` (in `pewplay-mp.js`; se la tua copia non ce l'ha, aggiungilo nel template
    — versione 1.3.0 — e copialo): da `RTCPeerConnection.getStats()` RTT della coppia di candidati attiva, più jitter e
    persi calcolati dal gioco con `n` e `t`. In partita: "Ping 40 ms · direct" (verde ≤ 100, giallo ≤ 200, rosso oltre);
-   con il tasto `D` (o `?netdebug` nell'indirizzo) un riquadro piccolo con RTT, jitter, persi %, età dell'ultimo
-   stato, fps e tempo del fotogramma.
+   un riquadro piccolo con RTT, jitter, persi %, età dell'ultimo stato, fps e tempo del fotogramma, che si apre
+   **solo** con la combinazione `Ctrl + Alt + Shift + N` (mai usata dai giochi: nessun tasto singolo, così non si apre
+   giocando), con `?netdebug` nell'indirizzo o, sul telefono, tenendo premuta per 3 s la scritta del ping. Il gioco
+   non deve reagire a quella combinazione in nessun altro modo.
 9. **Nessuno resta bloccato:** se dall'altro non arriva niente per 4 s mostra "Waiting for your rival…" (con "Leave
    match"), dopo 15 s chiudi la partita. Chi tiene il gioco nascosto per 15 s esce dalla stanza; a `pagehide` chiama
    `room.leave()`.
