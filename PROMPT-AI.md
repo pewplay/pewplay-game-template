@@ -46,6 +46,7 @@ git clone --depth 1 https://github.com/pewplay/pewplay-game-template.git
 
 Il gioco deve essere completo e rifinito come i migliori giochi casual per browser, non un prototipo:
 - menu iniziale, partita, fine partita con punteggio e pulsante "Play again";
+- **interfaccia PewPlay obbligatoria**: segui la sezione "Interfaccia e grafica" del `README.md` del template (cartella `ui/`: schermata iniziale a schede `pp-start`, pannello unico `pp-panel` per pausa e fine, tema chiaro/scuro che segue il sito con `pewplay-theme.js`, contrasto almeno 4.5:1). Grafica del campo semplice e pulita: forme piene, poche linee, niente bagliori, texture o titoli a gradiente. Esempio: il repo `pewplay/air-hockey` (branch `preview`);
 - animazioni, particelle e feedback ricchi;
 - record salvato.
 
@@ -59,8 +60,22 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 - Pulsanti e testi leggibili anche a 390px di larghezza: bersagli touch di almeno 44px.
 - Le coordinate di tocco e mouse devono essere corrette anche dopo lo scaling.
 
+**Giochi per due**
+
+**Giochi 1 contro 1: sempre tre modi.** Ogni gioco che si può giocare in due, uno contro l'altro (sport, giochi da tavolo, carte, duelli, a turni o in tempo reale), deve offrire **sempre**:
+1. **vs Computer** (con livelli), se il gioco lo permette;
+2. **2 giocatori in locale** sullo stesso dispositivo: metà schermo ciascuno o tastiere diverse nei giochi in tempo reale; a turni passando il dispositivo nei giochi a turni. Se ci sono carte o informazioni nascoste, tra un turno e l'altro mostra una schermata "Pass to Player 2" che copre il tavolo finché il giocatore non tocca "I'm ready";
+3. **Online** con il modulo comune `multiplayer/`: partita con **codice** da condividere, **entra con un codice** e **partita pubblica** (Quick match). La lobby `PewPlayLobby.open` le offre già tutte e tre.
+
+Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "Online"). In `game.json`: `"playMode": "Both"`, tag `"multiplayer"` e una FAQ sul gioco online e una sul gioco in due sullo stesso dispositivo.
+
+**Anche un gioco da soli con una sfida naturale** (duello sullo stesso campo, gara 1 contro 1, stessa partita e vince chi fa più punti, a turni) ha i tre modi per due, oltre ai suoi modi da soli (per esempio una scheda "Solo"). Segui le regole del duello nella sezione "Giochi per due" del `README.md` del template. Esempio: il repo `pewplay/snake` (branch `preview`).
+
 **Mobile e touch**
-- Deve essere giocabile davvero col dito, usando i Pointer Events. Se servono comandi, metti pulsanti a schermo che non coprano l'azione, adatti sia al verticale sia all'orizzontale. Mouse e tastiera devono funzionare comunque.
+- Deve essere giocabile davvero col dito, usando i Pointer Events. Mouse e tastiera devono funzionare comunque.
+- **Giochi in tempo reale (direzioni, salti, spari, rotazioni): comandi disegnati a schermo**, non solo swipe. Croce direzionale o levetta (raggio 46–76 px) più pulsanti d'azione (≥ 56 px), mostrati solo con lo schermo touch. I comandi non coprono mai il campo e il campo prende **tutto lo spazio che resta**: prova le disposizioni possibili (comandi sotto il campo, oppure ai lati) e scegli quella che lascia il campo più grande, ricalcolando a ogni resize.
+- **In "2 players" ogni giocatore ha i suoi comandi, tutti e due sotto: P1 a sinistra e P2 a destra** (in orizzontale anche ai due lati del campo), mai uno sopra e uno sotto. Colore del giocatore ben visibile, due dita insieme (un `pointerId` per comando). Dettagli al punto 9 di "Interfaccia e grafica" del `README.md`; esempi `pewplay/snake`, `pewplay/blast-maze`, `pewplay/alien-wave`.
+- **Margini dal bordo dello schermo**: niente tocca il bordo. Campo, punteggio e scritte ad almeno 16 px dai lati e dal fondo; comandi a schermo ad almeno 24 px dai lati e 26 px dal fondo (lontani da angoli arrotondati e barra dei gesti), con 14 px tra comandi e campo; **angoli arrotondati** (fino a ~55 px): negli angoli solo sfondo, la barra in alto (punteggio a sinistra, pausa/audio a destra) a 24 px dai lati e 16 px dall'alto. Valgono anche quando il gioco è dentro il sito: a schermo intero e in orizzontale i suoi angoli sono quelli dello schermo. Aggiungi sempre la zona sicura `env(safe-area-inset-*)`. Dettagli al punto 10 di "Interfaccia e grafica" del `README.md`.
 - L'audio parte solo dopo un gesto dell'utente. Aggiungi un pulsante mute.
 - Il gioco va in pausa quando la pagina è nascosta (`visibilitychange`).
 - Niente `alert()`, `confirm()` o `prompt()`: usa schermate dentro la pagina.
@@ -68,7 +83,9 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
 **Tecnica**
 - Usa `index.html`, `style.css` e `game.js` (o pochi file JS), con codice leggibile e non minificato.
 - **Niente moduli ES** (`<script type="module">`): il gioco deve funzionare anche aperto con doppio clic dal disco (`file://`).
-- Nessuna richiesta di rete esterna e zero errori in console.
+- Nessuna richiesta di rete esterna e zero errori in console. Uniche eccezioni: il multiplayer online con la cartella `multiplayer/` del template (SDK Firebase da gstatic.com e server STUN pubblici per il collegamento diretto, vedi `multiplayer/README.md`), mai con server o database propri.
+- **Niente chat** né testo libero tra giocatori.
+- **Solo grafica, suoni e font originali** (disegnati in codice o creati per il gioco) o con licenza libera elencata in `CREDITS.md`. Mai sprite, suoni, loghi o nomi di giochi commerciali.
 - In `index.html` metti `<html lang="en">`, `<meta charset="utf-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">` e `<title>` uguale al titolo del gioco. Usa solo percorsi relativi.
 - **localStorage**: tutte le chiavi hanno il prefisso `<slug>:` (nel template, `GAME_ID` = slug), perché tutti i giochi condividono lo stesso dominio.
 
@@ -79,7 +96,12 @@ Il gioco deve essere completo e rifinito come i migliori giochi casual per brows
   index.html
   style.css
   game.js
-  LICENSE                        ← MIT, "Copyright (c) <anno> PewPlay" (come nel template)
+  ui/pewplay-ui.css              ← copiato dal template
+  ui/pewplay-theme.js            ← copiato dal template
+  LICENSE                        ← copiato dal template (MIT per il codice)
+  LICENSE-ASSETS                 ← copiato dal template (CC BY 4.0 per immagini, suoni e testi)
+  CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
+  README.md                      ← titolo + link "Play on PewPlay" a https://www.pewplay.com/<slug>/
   game.json                      ← vedi sotto
   preview.png                    ← icona 512×512
   cover.png                      ← 1280×720
@@ -98,7 +120,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 - `howToPlay`: 2–4 frasi con obiettivo e regole reali.
 - `controls`: da 2 a 5 voci `{ "input", "action" }`, solo comandi che esistono davvero, compresi quelli touch.
 - `tips`: 3–4 consigli specifici, una frase ciascuno.
-- `faq`: 3 voci:
+- `faq`: 3 voci (5 nei giochi per due: aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
   - "Is <Title> free to play?";
   - una su telefono/tablet, con risposta onesta;
   - una specifica del gioco.
@@ -126,9 +148,10 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
    node pewplay/src/check-game.js ./<slug>
    ```
    Deve dare **zero ERRORI e zero AVVISI** (l'ultima riga deve essere "Risultato: pronto per PewPlay."). Se non riesci a scaricarlo, controlla a mano tutti i punti di questo documento.
-2. **Prova alle 5 dimensioni:** servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
+2. **Prova alle 5 dimensioni, in tema chiaro e scuro** (`colorScheme` di Playwright): servi il gioco con un piccolo server statico e aprilo alle 5 dimensioni elencate sopra, con touch attivo per telefono e tablet. La schermata iniziale deve stare tutta nello schermo senza scorrere. Niente errori in console, niente overflow, gioco che riempie lo schermo e comandi visibili. Guarda davvero gli screenshot.
 3. **Prova da disco:** aprilo anche da `file://.../<slug>/index.html`, senza errori.
 4. **Partite complete:** giocane una da desktop e una col touch: menu, partita, fine partita, Play again.
+5. **Comandi touch:** a 390×844, 320×568, 844×390 e 768×1024 con touch attivo, i comandi a schermo si vedono, non coprono il campo, non lasciano spazio sprecato (il campo è il più grande possibile), rispettano i margini dal bordo e rispondono. In "2 players" prova due tocchi insieme (CDP `Input.dispatchTouchEvent` con due punti): ognuno deve muovere il suo giocatore.
 
 ## 6. Consegna
 
