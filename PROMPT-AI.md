@@ -104,12 +104,12 @@ Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "
   README.md                      ← titolo + link "Play on PewPlay" a https://www.pewplay.com/<slug>/
   game.json                      ← vedi sotto
   preview.png                    ← icona 512×512
-  cover.png                      ← 1280×720
+  cover.png                      ← 1280×1280 quadrata (preview.png: stessa artwork, 512×512)
   screenshots/1.png 2.png 3.png  ← 1280×720
   .github/workflows/pewplay.yml  ← copiato identico dal template
 ```
 
-Non mettere nella cartella file di lavoro, script di test o note.
+Non mettere nella cartella file di lavoro o note. Unica eccezione: se il gioco è multiplayer, `tests/multiplayer.test.cjs` + `tests/fake-firebase.js` + `tests/README.md` (vedi template) sono obbligatori: il test deve giocare una partita online completa tra due pagine simulate, rivincita inclusa, e passare prima della consegna.
 
 ### game.json
 
@@ -137,7 +137,7 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 ### Immagini (sono la vetrina del gioco: falle belle)
 
 - **screenshots 1–3** (1280×720): tre momenti diversi di partita vera e attraente. Niente schermate vuote, di caricamento o solo testo. Catturali con Playwright (o un browser headless) giocando davvero, oppure portando il gioco con uno script a uno stato reale interessante.
-- **cover.png** (1280×720): la migliore delle tre, o una composizione migliore presa dal gioco.
+- **cover.png** (1280×1280, quadrata): artwork disegnata con soggetto intero centrato, niente testo/HUD; **preview.png** è la stessa artwork a 512×512, non tagliata.
 - **preview.png** (512×512): un'**icona**, non uno screenshot rimpicciolito. Sfondo pieno su tutta l'immagine, senza bordi né trasparenza, e un soggetto riconoscibile nello stile del gioco. Tutto ciò che conta va nel **60% centrale**, perché il sito arrotonda molto gli angoli. Al massimo una parola corta, meglio nessuna. Deve restare leggibile anche ridotta a 96×96.
 
 ## 5. Verifica prima di consegnare (obbligatoria)

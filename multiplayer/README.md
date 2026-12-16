@@ -203,3 +203,23 @@ npx firebase-tools deploy --only database --project pewplay-multiplayer
 ```
 
 (con un `firebase.json` che contenga `{ "database": { "rules": "multiplayer/database.rules.json" } }`).
+
+## Test multiplayer automatico (obbligatorio)
+
+Ogni gioco multiplayer ha in `tests/` un test permanente con due utenti
+simulati (host + guest, due pagine): partita completa + rivincita a doppio
+consenso, percorso relay (WebRTC diretto disattivato) e finto Firebase con
+semantica RTDB vera (null e array vuoti vengono eliminati in transito, gli
+array tornano come oggetti numerici: normalizza sempre lo stato ricevuto).
+
+```bash
+npm i --no-save playwright
+npx playwright install chromium
+node tests/multiplayer.test.cjs
+# rete cattiva simulata:
+node tests/multiplayer.test.cjs --delay 150 --jitter 80 --duplicate 0.1 --seed 42
+```
+
+La cartella `tests/` non viene pubblicata sul sito. Il test del template è
+uno scheletro (lobby + azioni casuali con seed): per un gioco vero va
+adattato con le azioni specifiche del gameplay fino a fine partita.
