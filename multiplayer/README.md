@@ -74,6 +74,8 @@ function startOnline(room) {
 
 Senza la lobby puoi chiamare direttamente `PewPlayMP.connect({ game })` e poi `createRoom({ max })`, `joinRoom(codice)` o `quickMatch({ max })`.
 
+**Quick match (dalla 1.4.0):** se due giocatori premono Quick match quasi insieme, chi è arrivato dopo entra nella stanza dell'altro; la sua stanza emette `moved` con la nuova stanza (la lobby la segue da sola, senza lobby ascolta `room.on('moved', nuova => …)`). Chi aspetta rinnova il suo annuncio in coda, così resta visibile anche dopo 2 minuti, e non si entra in stanze già chiuse.
+
 ## Collegamento diretto (WebRTC) — per i giochi veloci
 
 Nelle stanze da 2 giocatori il modulo apre da solo un **collegamento diretto** tra i due browser: Firebase serve solo a presentarli (offerta e risposta passano come eventi `rtc-…`, invisibili al gioco), poi i dati viaggiano da telefono a telefono con 20–60 ms di ritardo invece di 150–300. Per trovarsi i browser chiedono il proprio indirizzo ai server **STUN pubblici e gratuiti** di Google e Cloudflare: non ricevono dati di gioco. Se il collegamento diretto non riesce (alcune reti lo bloccano) tutto continua a passare da Firebase, senza fare niente.

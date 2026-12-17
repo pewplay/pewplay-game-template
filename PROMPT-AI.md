@@ -98,6 +98,7 @@ Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "
   game.js
   ui/pewplay-ui.css              ← copiato dal template
   ui/pewplay-theme.js            ← copiato dal template
+  ui/pewplay-punteggi.css        ← copiato dal template, caricato DOPO style.css
   LICENSE                        ← copiato dal template (MIT per il codice)
   LICENSE-ASSETS                 ← copiato dal template (CC BY 4.0 per immagini, suoni e testi)
   CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
