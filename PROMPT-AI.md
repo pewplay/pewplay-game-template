@@ -115,15 +115,17 @@ Non mettere nella cartella file di lavoro o note. Unica eccezione: se il gioco �
 
 Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JSON valido indentato con 2 spazi. Regole per ogni campo:
 - `title`: il titolo del gioco.
-- `description`: UNA frase di 110–155 caratteri, specifica di questo gioco, che contenga "free" e "in your browser".
-- `about`: 2–3 paragrafi separati da `\n\n`, 90–180 parole in tutto: cosa si fa, cosa lo rende divertente, le meccaniche vere.
-- `howToPlay`: 2–4 frasi con obiettivo e regole reali.
+- `seoTitle`: titolo per Google, 30–50 caratteri, che inizia con il titolo del gioco e aggiunge le parole che la gente cerca (genere, nome comune del gioco, "2 Player" solo se è vero). Non scrivere "PewPlay": lo aggiunge il sito.
+- `description`: UNA frase di 120–155 caratteri, specifica di questo gioco, con il titolo del gioco nei primi 40 caratteri, "free" e "online" o "browser".
+- `about`: 2–3 paragrafi separati da `\n\n`, 90–180 parole in tutto: cosa si fa, cosa lo rende divertente, le meccaniche vere. Non parlare di pulsante fullscreen, ping o tema chiaro/scuro: vanno in `controls`, `tips` o `faq`.
+- `howToPlay`: 80–150 parole in 2 paragrafi separati da `\n\n`. La prima frase contiene il titolo e dice l'obiettivo. Primo paragrafo: mosse e regole reali. Secondo: come si vince o si perde, punteggio, modalità.
 - `controls`: da 2 a 5 voci `{ "input", "action" }`, solo comandi che esistono davvero, compresi quelli touch.
 - `tips`: 3–4 consigli specifici, una frase ciascuno.
-- `faq`: 3 voci (5 nei giochi per due: aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
+- `faq`: 5–7 voci, scritte come la gente cerca su Google, con risposte complete di 20–55 parole (nei giochi per due aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
+  - "How do you play <Title>?" oppure "How do you win at <Title>?", per prima;
   - "Is <Title> free to play?";
   - una su telefono/tablet, con risposta onesta;
-  - una specifica del gioco.
+  - almeno due specifiche del gioco (regole, modalità, livelli, punteggio).
 - `category`: una tra Action, Arcade, Board, Card, Casual, Educational, Puzzle, Racing, Sports, Strategy.
 - `tags`: 4–6 parole minuscole.
 - `author`: "PewPlay", salvo diversa indicazione.

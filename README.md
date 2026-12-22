@@ -86,12 +86,13 @@ Il file completo di esempio è `game.json` di questo template. Ogni campo compar
 | Campo | Dove si vede | Consigli |
 |---|---|---|
 | `title` | titolo della pagina, card, risultati Google | 2–4 parole |
-| `description` | sotto il titolo, risultati Google, link condivisi | **50–160 caratteri**, una frase che dice cosa si fa |
-| `about` | sezione "About …" | 1–3 paragrafi (separa i paragrafi con `\n\n`). **È il testo più importante per Google**: scrivi cosa rende il gioco divertente, le modalità, i livelli |
-| `howToPlay` | sezione "How to play" e pulsante **?** nella barra del gioco | regole in 2–4 frasi |
+| `seoTitle` | solo il titolo su Google (il sito aggiunge " \| PewPlay") | **30–50 caratteri**: nome del gioco + parole che la gente cerca davvero. Facoltativo |
+| `description` | sotto il titolo, risultati Google, link condivisi | **120–155 caratteri**, con il nome del gioco all'inizio, "free" e "online" o "browser" |
+| `about` | sezione "About …" | 1–3 paragrafi (separa i paragrafi con `\n\n`). **È il testo più importante per Google**: scrivi cosa rende il gioco divertente, le modalità, i livelli. Niente fullscreen, ping o tema: vanno in `controls`, `tips` o `faq` |
+| `howToPlay` | sezione "How to play" e pulsante **?** nella barra del gioco | 80–150 parole in 2 paragrafi: obiettivo e regole, poi vittoria, punteggio e modalità. Nome del gioco nella prima frase |
 | `controls` | tabella "Controls" e pulsante **?** | `{ "input": "Space", "action": "Jump" }` |
 | `tips` | elenco "Tips" | 2–5 consigli, una frase ciascuno |
-| `faq` | domande e risposte in fondo alla pagina | 2–4 domande che un giocatore farebbe davvero |
+| `faq` | domande e risposte in fondo alla pagina | 5–7 domande scritte come si cercano su Google ("How do you win at …?"), risposte di 20–55 parole |
 | `category` | pagina di categoria (`/puzzle-games/`…), filtri in home, breadcrumb | Una sola, meglio se standard: `Action`, `Arcade`, `Board`, `Card`, `Casual`, `Educational`, `Puzzle`, `Racing`, `Sports`, `Strategy`, `Word`, `Other`. Maiuscole e plurali non contano (`puzzle`, `Puzzles` → `Puzzle`). Una categoria nuova funziona, ma la sua pagina ha un testo generico: per darle un testo suo aggiungila in `src/strings.js` (`CATEGORY_INFO`) del repo `pewplay` |
 | `tags` | etichette, ricerca del sito | 3–6 parole chiave |
 | `author` | "By …" in fondo alla scheda | |
