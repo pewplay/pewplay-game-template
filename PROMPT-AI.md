@@ -103,8 +103,8 @@ Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "
   CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
   README.md                      ← titolo + link "Play on PewPlay" a https://www.pewplay.com/<slug>/
   game.json                      ← vedi sotto
-  preview.png                    ← icona 512×512
-  cover.png                      ← 1280×1280 quadrata (preview.png: stessa artwork, 512×512)
+  cover.png                      ← 1920×1080 (16:9), l'unica immagine da creare
+  preview.png                    ← icona 512×512, ritaglio centrale di cover.png
   screenshots/1.png 2.png 3.png  ← 1280×720
   .github/workflows/pewplay.yml  ← copiato identico dal template
 ```
@@ -139,8 +139,8 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 ### Immagini (sono la vetrina del gioco: falle belle)
 
 - **screenshots 1–3** (1280×720): tre momenti diversi di partita vera e attraente. Niente schermate vuote, di caricamento o solo testo. Catturali con Playwright (o un browser headless) giocando davvero, oppure portando il gioco con uno script a uno stato reale interessante.
-- **cover.png** (1280×1280, quadrata): artwork disegnata con soggetto intero centrato, niente testo/HUD; **preview.png** è la stessa artwork a 512×512, non tagliata.
-- **preview.png** (512×512): un'**icona**, non uno screenshot rimpicciolito. Sfondo pieno su tutta l'immagine, senza bordi né trasparenza, e un soggetto riconoscibile nello stile del gioco. Tutto ciò che conta va nel **60% centrale**, perché il sito arrotonda molto gli angoli. Al massimo una parola corta, meglio nessuna. Deve restare leggibile anche ridotta a 96×96.
+- **cover.png** (1920×1080, 16:9): artwork disegnata del gioco, niente testo/HUD. Il soggetto importante sta intero nel **quadrato centrale** (1080×1080) e il centro esatto resta relativamente libero, perché sul sito ci vanno sopra icona e pulsante; ai lati si estende solo lo sfondo. Niente bordi né trasparenza.
+- **preview.png** (512×512): ritaglio centrale di cover.png fatto da uno script, non un'immagine separata. Deve restare leggibile anche ridotta a 96×96 e nelle card quadrate su telefono.
 
 ## 5. Verifica prima di consegnare (obbligatoria)
 

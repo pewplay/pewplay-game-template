@@ -62,8 +62,8 @@ Quando va bene, merge di `preview` in `main`: si aggiorna il sito pubblico.
 ├── game.js             ← logica del gioco
 ├── style.css           ← stili
 ├── game.json           ← testi e impostazioni della pagina del gioco (vedi sotto)
-├── preview.png         ← icona quadrata 512×512: card in home, categorie, giochi correlati
-├── cover.png           ← copertina quadrata 1280×1280 (artwork, soggetto intero, niente testo); preview.png stessa artwork 512×512
+├── cover.png           ← copertina 1920×1080 (16:9): artwork del gioco, soggetto importante nel quadrato centrale, centro libero per icona e pulsante, niente testo/HUD
+├── preview.png         ← icona quadrata 512×512: ritaglio centrale di cover.png (card in home, categorie, giochi correlati)
 ├── screenshots/        ← 2–4 screenshot 1280×720: galleria nella pagina del gioco
 │   ├── 1.png
 │   └── 2.png
@@ -98,7 +98,7 @@ Il file completo di esempio è `game.json` di questo template. Ogni campo compar
 | `author` | "By …" in fondo alla scheda | |
 | `playMode` | etichetta giocatori | `SinglePlayer`, `MultiPlayer`, `Both` |
 | `orientation` | avviso "ruota il dispositivo" su mobile | `any`, `landscape`, `portrait` |
-| `cover` | copertina (default: `cover.png`) | quadrata 1280×1280, soggetto intero centrato, niente testo; `preview.png` stessa artwork 512×512 |
+| `cover` | copertina (default: `cover.png`) | 1920×1080 (16:9), soggetto nel quadrato centrale, centro libero, niente testo; `preview.png` ritaglio centrale 512×512 |
 | `screenshots` | galleria (default: tutte le immagini in `screenshots/`) | max 8, consigliati 2–4 |
 | `featured` | il gioco compare tra i primi nella lista della home | `true` per pochi giochi di punta |
 | `added` | badge "New" per 30 giorni, ordine in home | `AAAA-MM-GG` |
