@@ -98,14 +98,13 @@ Nella schermata iniziale sono tre schede separate ("vs Computer", "2 players", "
   game.js
   ui/pewplay-ui.css              ← copiato dal template
   ui/pewplay-theme.js            ← copiato dal template
-  ui/pewplay-punteggi.css        ← copiato dal template, caricato DOPO style.css
   LICENSE                        ← copiato dal template (MIT per il codice)
   LICENSE-ASSETS                 ← copiato dal template (CC BY 4.0 per immagini, suoni e testi)
   CREDITS.md                     ← dal template, con titolo e link https://www.pewplay.com/<slug>/
   README.md                      ← titolo + link "Play on PewPlay" a https://www.pewplay.com/<slug>/
   game.json                      ← vedi sotto
-  preview.png                    ← icona 512×512
-  cover.png                      ← 1280×1280 quadrata (preview.png: stessa artwork, 512×512)
+  cover.png                      ← 1920×1080 (16:9), l'unica immagine da creare
+  preview.png                    ← icona 512×512, ritaglio centrale di cover.png
   screenshots/1.png 2.png 3.png  ← 1280×720
   .github/workflows/pewplay.yml  ← copiato identico dal template
 ```
@@ -116,15 +115,17 @@ Non mettere nella cartella file di lavoro o note. Unica eccezione: se il gioco �
 
 Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JSON valido indentato con 2 spazi. Regole per ogni campo:
 - `title`: il titolo del gioco.
-- `description`: UNA frase di 110–155 caratteri, specifica di questo gioco, che contenga "free" e "in your browser".
-- `about`: 2–3 paragrafi separati da `\n\n`, 90–180 parole in tutto: cosa si fa, cosa lo rende divertente, le meccaniche vere.
-- `howToPlay`: 2–4 frasi con obiettivo e regole reali.
+- `seoTitle`: titolo per Google, 30–50 caratteri, che inizia con il titolo del gioco e aggiunge le parole che la gente cerca (genere, nome comune del gioco, "2 Player" solo se è vero). Non scrivere "PewPlay": lo aggiunge il sito.
+- `description`: UNA frase di 120–155 caratteri, specifica di questo gioco, con il titolo del gioco nei primi 40 caratteri, "free" e "online" o "browser".
+- `about`: 2–3 paragrafi separati da `\n\n`, 90–180 parole in tutto: cosa si fa, cosa lo rende divertente, le meccaniche vere. Non parlare di pulsante fullscreen, ping o tema chiaro/scuro: vanno in `controls`, `tips` o `faq`.
+- `howToPlay`: 80–150 parole in 2 paragrafi separati da `\n\n`. La prima frase contiene il titolo e dice l'obiettivo. Primo paragrafo: mosse e regole reali. Secondo: come si vince o si perde, punteggio, modalità.
 - `controls`: da 2 a 5 voci `{ "input", "action" }`, solo comandi che esistono davvero, compresi quelli touch.
 - `tips`: 3–4 consigli specifici, una frase ciascuno.
-- `faq`: 3 voci (5 nei giochi per due: aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
+- `faq`: 5–7 voci, scritte come la gente cerca su Google, con risposte complete di 20–55 parole (nei giochi per due aggiungi una sul gioco online e una sul gioco in due sullo stesso dispositivo, che dica dei comandi separati sul telefono):
+  - "How do you play <Title>?" oppure "How do you win at <Title>?", per prima;
   - "Is <Title> free to play?";
   - una su telefono/tablet, con risposta onesta;
-  - una specifica del gioco.
+  - almeno due specifiche del gioco (regole, modalità, livelli, punteggio).
 - `category`: una tra Action, Arcade, Board, Card, Casual, Educational, Puzzle, Racing, Sports, Strategy.
 - `tags`: 4–6 parole minuscole.
 - `author`: "PewPlay", salvo diversa indicazione.
@@ -138,8 +139,8 @@ Parti dal `game.json` del template: stessi campi e stesso ordine, in inglese, JS
 ### Immagini (sono la vetrina del gioco: falle belle)
 
 - **screenshots 1–3** (1280×720): tre momenti diversi di partita vera e attraente. Niente schermate vuote, di caricamento o solo testo. Catturali con Playwright (o un browser headless) giocando davvero, oppure portando il gioco con uno script a uno stato reale interessante.
-- **cover.png** (1280×1280, quadrata): artwork disegnata con soggetto intero centrato, niente testo/HUD; **preview.png** è la stessa artwork a 512×512, non tagliata.
-- **preview.png** (512×512): un'**icona**, non uno screenshot rimpicciolito. Sfondo pieno su tutta l'immagine, senza bordi né trasparenza, e un soggetto riconoscibile nello stile del gioco. Tutto ciò che conta va nel **60% centrale**, perché il sito arrotonda molto gli angoli. Al massimo una parola corta, meglio nessuna. Deve restare leggibile anche ridotta a 96×96.
+- **cover.png** (1920×1080, 16:9): artwork disegnata del gioco, niente testo/HUD. Il soggetto importante sta intero nel **quadrato centrale** (1080×1080) e il centro esatto resta relativamente libero, perché sul sito ci vanno sopra icona e pulsante; ai lati si estende solo lo sfondo. Niente bordi né trasparenza.
+- **preview.png** (512×512): ritaglio centrale di cover.png fatto da uno script, non un'immagine separata. Deve restare leggibile anche ridotta a 96×96 e nelle card quadrate su telefono.
 
 ## 5. Verifica prima di consegnare (obbligatoria)
 

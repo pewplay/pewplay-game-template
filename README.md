@@ -62,8 +62,8 @@ Quando va bene, merge di `preview` in `main`: si aggiorna il sito pubblico.
 ├── game.js             ← logica del gioco
 ├── style.css           ← stili
 ├── game.json           ← testi e impostazioni della pagina del gioco (vedi sotto)
-├── preview.png         ← icona quadrata 512×512: card in home, categorie, giochi correlati
-├── cover.png           ← copertina quadrata 1280×1280 (artwork, soggetto intero, niente testo); preview.png stessa artwork 512×512
+├── cover.png           ← copertina 1920×1080 (16:9): artwork del gioco, soggetto importante nel quadrato centrale, centro libero per icona e pulsante, niente testo/HUD
+├── preview.png         ← icona quadrata 512×512: ritaglio centrale di cover.png (card in home, categorie, giochi correlati)
 ├── screenshots/        ← 2–4 screenshot 1280×720: galleria nella pagina del gioco
 │   ├── 1.png
 │   └── 2.png
@@ -86,18 +86,19 @@ Il file completo di esempio è `game.json` di questo template. Ogni campo compar
 | Campo | Dove si vede | Consigli |
 |---|---|---|
 | `title` | titolo della pagina, card, risultati Google | 2–4 parole |
-| `description` | sotto il titolo, risultati Google, link condivisi | **50–160 caratteri**, una frase che dice cosa si fa |
-| `about` | sezione "About …" | 1–3 paragrafi (separa i paragrafi con `\n\n`). **È il testo più importante per Google**: scrivi cosa rende il gioco divertente, le modalità, i livelli |
-| `howToPlay` | sezione "How to play" e pulsante **?** nella barra del gioco | regole in 2–4 frasi |
+| `seoTitle` | solo il titolo su Google (il sito aggiunge " \| PewPlay") | **30–50 caratteri**: nome del gioco + parole che la gente cerca davvero. Facoltativo |
+| `description` | sotto il titolo, risultati Google, link condivisi | **120–155 caratteri**, con il nome del gioco all'inizio, "free" e "online" o "browser" |
+| `about` | sezione "About …" | 1–3 paragrafi (separa i paragrafi con `\n\n`). **È il testo più importante per Google**: scrivi cosa rende il gioco divertente, le modalità, i livelli. Niente fullscreen, ping o tema: vanno in `controls`, `tips` o `faq` |
+| `howToPlay` | sezione "How to play" e pulsante **?** nella barra del gioco | 80–150 parole in 2 paragrafi: obiettivo e regole, poi vittoria, punteggio e modalità. Nome del gioco nella prima frase |
 | `controls` | tabella "Controls" e pulsante **?** | `{ "input": "Space", "action": "Jump" }` |
 | `tips` | elenco "Tips" | 2–5 consigli, una frase ciascuno |
-| `faq` | domande e risposte in fondo alla pagina | 2–4 domande che un giocatore farebbe davvero |
+| `faq` | domande e risposte in fondo alla pagina | 5–7 domande scritte come si cercano su Google ("How do you win at …?"), risposte di 20–55 parole |
 | `category` | pagina di categoria (`/puzzle-games/`…), filtri in home, breadcrumb | Una sola, meglio se standard: `Action`, `Arcade`, `Board`, `Card`, `Casual`, `Educational`, `Puzzle`, `Racing`, `Sports`, `Strategy`, `Word`, `Other`. Maiuscole e plurali non contano (`puzzle`, `Puzzles` → `Puzzle`). Una categoria nuova funziona, ma la sua pagina ha un testo generico: per darle un testo suo aggiungila in `src/strings.js` (`CATEGORY_INFO`) del repo `pewplay` |
 | `tags` | etichette, ricerca del sito | 3–6 parole chiave |
 | `author` | "By …" in fondo alla scheda | |
 | `playMode` | etichetta giocatori | `SinglePlayer`, `MultiPlayer`, `Both` |
 | `orientation` | avviso "ruota il dispositivo" su mobile | `any`, `landscape`, `portrait` |
-| `cover` | copertina (default: `cover.png`) | quadrata 1280×1280, soggetto intero centrato, niente testo; `preview.png` stessa artwork 512×512 |
+| `cover` | copertina (default: `cover.png`) | 1920×1080 (16:9), soggetto nel quadrato centrale, centro libero, niente testo; `preview.png` ritaglio centrale 512×512 |
 | `screenshots` | galleria (default: tutte le immagini in `screenshots/`) | max 8, consigliati 2–4 |
 | `featured` | il gioco compare tra i primi nella lista della home | `true` per pochi giochi di punta |
 | `added` | badge "New" per 30 giorni, ordine in home | `AAAA-MM-GG` |
@@ -121,13 +122,11 @@ Tutti i giochi devono sembrare parte di PewPlay: puliti, chiari, con lo stesso m
    <script src="ui/pewplay-theme.js"></script>      <!-- tema chiaro/scuro come il sito -->
    <link rel="stylesheet" href="ui/pewplay-ui.css">
    <link rel="stylesheet" href="style.css">
-   <link rel="stylesheet" href="ui/pewplay-punteggi.css">  <!-- DOPO style.css: punteggi leggibili e comandi in alto uguali per tutti -->
    ```
 2. **Tema chiaro e scuro.** `pewplay-theme.js` mette `<html data-theme="light|dark">` seguendo il tema del sito (anche quando lo si cambia col pulsante sole/luna) o, a gioco aperto da solo, quello del sistema. Nel CSS usa solo le variabili `--pp-*` (`--pp-bg`, `--pp-panel`, `--pp-text`…). Nel canvas tieni due palette e cambiala sull'evento `window` `pewplay-theme` (`PewPlayTheme.get()` dice il tema attuale).
 3. **Schermata iniziale** (`pp-start`): icona del gioco (SVG disegnato, 64 px), titolo, una frase; poi **una scheda per ogni modo di giocare** (`pp-mode`: disegnino SVG 16:9 `pp-mode-art`, titolo, una frase, eventuali opzioni con `pp-seg`, **un** pulsante viola `pp-btn primary`). Esempio: "vs Computer" (con Easy/Normal/Hard), "2 players", "Online". Sul telefono il CSS toglie i disegni, mette la prima scheda a tutta larghezza e le altre affiancate: deve stare in una schermata **senza scorrere** a 390×844, 360×640, 320×568 e 844×390.
-4. **Pausa, fine partita, attesa:** sempre lo stesso pannello piccolo `pp-overlay > pp-panel`: icona, stato in piccolo (`pp-eyebrow`: "Paused", "Game over"…), nome del gioco (`pp-title`), una frase (`pp-text`), pulsanti impilati (`pp-actions`, uno solo viola). "Main menu" riporta alla schermata iniziale. **Mai due pulsanti con la stessa scritta** (es. due "Main menu"): se serve un solo pulsante, lascia vuoto il secondo e nascondilo.
-5. **Pulsanti in alto a destra:** `pp-iconbtn` con icone SVG, in un contenitore flex, in quest'ordine e con questi id: `btn-fullscreen` (rosso), `btn-pause`, `btn-sound`. Lontani dall'angolo arrotondato del telefono: `top: calc(16px + env(safe-area-inset-top)); right: calc(24px + env(safe-area-inset-right))`. Ci pensa `ui/pewplay-punteggi.css`: fullscreen e audio restano sempre fermi nell'angolo; la pausa e ogni altro comando solo-partita (suggerimento, annulla, fine…) compaiono alla loro **sinistra**, così non spostano niente quando la partita inizia; sulla schermata iniziale (`pp-start` senza `hidden`) la pausa sparisce da sola e l'audio resta visibile. Per questo la schermata iniziale va nascosta con la classe `hidden`.
-   **Tabellone:** usa `#scoreboard` con `.sb-side` / `.sb-name` / `.sb-score` e `.sb-mid` al centro, e il riquadro della modalità `#hud-mode` (`.mode-name`, `.mode-sub`): `pewplay-punteggi.css` dà a tutti gli stessi caratteri leggibili (numeri a larghezza fissa). Colori e posizioni restano del gioco.
+4. **Pausa, fine partita, attesa:** sempre lo stesso pannello piccolo `pp-overlay > pp-panel`: icona, stato in piccolo (`pp-eyebrow`: "Paused", "Game over"…), nome del gioco (`pp-title`), una frase (`pp-text`), pulsanti impilati (`pp-actions`, uno solo viola). "Main menu" riporta alla schermata iniziale.
+5. **Pulsanti pausa e audio:** `pp-iconbtn` con icone SVG, in alto a destra, lontani dall'angolo arrotondato del telefono: `top: calc(16px + env(safe-area-inset-top)); right: calc(24px + env(safe-area-inset-right))`.
 6. **Campo di gioco:** stile semplice e pulito. Forme piene, poche linee sottili, colori del gioco ben distinti. **No**: texture rumorose, bagliori, ombre sfalsate, titoli a gradiente, font "a tema", look diversi tra menu e partita.
 7. **Contrasto:** testo almeno 4.5:1. Mai testo scuro su fondo scuro, mai bianco su colori chiari (giallo, verde, arancio). Il viola dei pulsanti è `#6a4af0` con testo bianco.
 8. **Online:** la schermata del multiplayer usa lo stesso pannello: `PewPlayLobby.open({ …, gameTitle: 'Nome del gioco' })`.
